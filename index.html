@@ -1,0 +1,2456 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>Trắc nghiệm Chương 1: Cấu trúc tinh thể của vật liệu — Vật liệu học</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: deep oceanic slate steps (Aurora) */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      /* Text */
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      /* Borders */
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      /* Accents */
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      /* Semantic */
+      --positive: #87d69b;
+      --warning: #e8b954;
+      --focus: #63c7d6;
+
+      /* Fonts */
+      --font-headline: 'Instrument Sans', 'Plus Jakarta Sans', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.65rem, 1.35rem + 1.1vw, 2.25rem);
+      --headline-size: clamp(1.2rem, 1.08rem + 0.45vw, 1.45rem);
+      --subhead-size: clamp(1.05rem, 0.98rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Shape */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.05em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --sage-border: color-mix(in srgb, var(--tertiary) 38%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+      --cyan-border: color-mix(in srgb, var(--primary) 40%, transparent);
+      --amber-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+      --amber-border: color-mix(in srgb, var(--warning) 40%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 13%, transparent);
+      --error-border: color-mix(in srgb, var(--error) 42%, transparent);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1240px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .title-group {
+      max-width: 68ch;
+    }
+    .course-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    h1.page-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .page-subtitle {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+    .btn-tertiary {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border-color: var(--sage-border);
+    }
+    .btn-tertiary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tertiary) 22%, transparent);
+    }
+    .btn-danger-armed {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: var(--error-border);
+    }
+    .btn-sm {
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: 0.85rem;
+    }
+
+    /* Mode bar & toolbar */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .segmented {
+      display: inline-flex;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .seg-btn {
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-md);
+      border: none;
+      border-radius: calc(var(--rounded) - 2px);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover {
+      color: var(--on-surface);
+    }
+    .seg-btn.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: inset 0 0 0 1px var(--cyan-border);
+    }
+
+    /* Metrics strip */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .metric-card {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .metric-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: 1.65rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      line-height: 1.1;
+    }
+    .metric-value.accent { color: var(--primary); }
+    .metric-value.positive { color: var(--tertiary); }
+    .metric-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .progress-track {
+      height: 6px;
+      background: var(--background);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+      border: var(--hairline);
+      margin-top: var(--space-xs);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-short) var(--ease-out);
+      width: 0%;
+    }
+    .progress-fill.sage { background: var(--tertiary); }
+    .progress-fill.amber { background: var(--warning); }
+    .progress-fill.coral { background: var(--data-4); }
+
+    /* Reference Drawer */
+    .ref-drawer {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: none;
+      gap: var(--space-md);
+    }
+    .ref-drawer.open {
+      display: grid;
+    }
+    .ref-table-wrap {
+      overflow-x: auto;
+    }
+    table.ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    table.ref-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-strong);
+      white-space: nowrap;
+    }
+    table.ref-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Filter strip */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      margin-bottom: var(--space-md);
+    }
+    .filter-chip {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .filter-chip:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .filter-chip.active {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border-color: var(--cyan-border);
+    }
+
+    /* Question Cards */
+    .questions-stack {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .q-card {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .q-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .q-num {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .level-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .level-nb {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border: 1px solid var(--cyan-border);
+    }
+    .level-th {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid var(--sage-border);
+    }
+    .level-vd {
+      background: var(--amber-tint);
+      color: var(--warning);
+      border: 1px solid var(--amber-border);
+    }
+    .topic-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .q-status-pill {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .q-status-pill.correct {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid var(--sage-border);
+    }
+    .q-status-pill.wrong {
+      background: var(--error-tint);
+      color: var(--error);
+      border: 1px solid var(--error-border);
+    }
+    .q-status-pill.pending {
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      border: var(--hairline);
+    }
+
+    .q-stem {
+      font-size: 1.05rem;
+      font-weight: 500;
+      line-height: 1.6;
+      color: var(--on-surface);
+      margin: 0;
+      max-width: 72ch;
+    }
+
+    /* Recessed SVG illustration well */
+    .diagram-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      justify-items: center;
+      gap: var(--space-xs);
+    }
+    .diagram-well svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .diagram-caption {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-align: center;
+    }
+
+    /* Options */
+    .options-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .option-btn {
+      display: grid;
+      grid-template-columns: 36px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--space-md);
+      width: 100%;
+      min-height: 52px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      text-align: left;
+      font-size: 0.96rem;
+      line-height: 1.5;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .option-btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      box-shadow: inset 0 0 0 1px var(--outline);
+    }
+    .option-btn:disabled {
+      cursor: default;
+    }
+    .option-key {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      flex-shrink: 0;
+    }
+    .option-text {
+      color: var(--on-surface);
+    }
+    .option-mark {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Option states */
+    .option-btn.selected {
+      background: var(--cyan-tint);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .option-btn.selected .option-key {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .option-btn.is-correct {
+      background: var(--sage-tint);
+      box-shadow: inset 0 0 0 1px var(--tertiary);
+    }
+    .option-btn.is-correct .option-key {
+      background: var(--tertiary);
+      color: var(--on-primary);
+      border-color: var(--tertiary);
+    }
+    .option-btn.is-correct .option-mark {
+      color: var(--tertiary);
+    }
+
+    .option-btn.is-wrong {
+      background: var(--error-tint);
+      box-shadow: inset 0 0 0 1px var(--error);
+    }
+    .option-btn.is-wrong .option-key {
+      background: var(--error);
+      color: var(--on-error);
+      border-color: var(--error);
+    }
+    .option-btn.is-wrong .option-mark {
+      color: var(--error);
+    }
+
+    /* Detailed Explanation Box */
+    .explanation-box {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      animation: fadeSlide var(--dur-short) var(--ease-out);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .exp-verdict {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .exp-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1rem;
+      margin: 0;
+    }
+    .exp-title.right { color: var(--tertiary); }
+    .exp-title.wrong { color: var(--error); }
+    .exp-title.info { color: var(--primary); }
+
+    .exp-correct-block {
+      background: var(--sage-tint);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .exp-block-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .exp-correct-block .exp-block-label { color: var(--tertiary); }
+    .exp-correct-block p {
+      margin: 0;
+      color: var(--on-surface);
+      line-height: 1.6;
+    }
+
+    .exp-wrong-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .exp-wrong-header {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .exp-wrong-item {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-left: 3px solid var(--error);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: var(--on-surface-variant);
+    }
+    .exp-wrong-item strong {
+      color: var(--on-surface);
+    }
+
+    /* Card footer nav */
+    .q-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+
+    /* Right Navigator Rail */
+    .nav-rail {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .rail-title {
+      font-family: var(--font-headline);
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .matrix-section-label {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .q-matrix {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .matrix-btn {
+      height: 36px;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .matrix-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .matrix-btn.current {
+      box-shadow: 0 0 0 2px var(--primary);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .matrix-btn.answered {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border-color: var(--cyan-border);
+    }
+    .matrix-btn.correct {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border-color: var(--sage-border);
+    }
+    .matrix-btn.wrong {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: var(--error-border);
+    }
+
+    .matrix-legend {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs) var(--space-sm);
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+      border: var(--hairline);
+    }
+    .legend-dot.empty { background: var(--background); }
+    .legend-dot.selected { background: var(--cyan-tint); border-color: var(--cyan-border); }
+    .legend-dot.correct { background: var(--sage-tint); border-color: var(--sage-border); }
+    .legend-dot.wrong { background: var(--error-tint); border-color: var(--error-border); }
+
+    /* Summary Result Banner */
+    .summary-panel {
+      background: var(--panel-gradient);
+      border: 1px solid var(--cyan-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: none;
+      gap: var(--space-md);
+    }
+    .summary-panel.visible {
+      display: grid;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .summary-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .empty-state {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      text-align: center;
+      display: grid;
+      gap: var(--space-md);
+      justify-items: center;
+    }
+    .empty-state p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      max-width: 48ch;
+    }
+
+    .footer-note {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .app-header, .q-card, .nav-rail {
+        padding: var(--space-md);
+      }
+      .q-matrix {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+      }
+      .option-btn {
+        grid-template-columns: 32px minmax(0, 1fr);
+      }
+      .option-mark {
+        grid-column: 2;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="title-group">
+          <p class="course-meta">Vật liệu học (002170) · Chương 1</p>
+          <h1 class="page-title">Trắc nghiệm Cấu trúc tinh thể của vật liệu</h1>
+          <p class="page-subtitle">Ngân hàng 30 câu hỏi chuẩn hóa: 12 Nhận biết, 12 Thông hiểu, 6 Vận dụng. Tích hợp chấm điểm tự động và giải thích chi tiết từng phương án đúng – sai.</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="btn-toggle-ref" onclick="toggleRefDrawer()">
+            Bảng tra công thức
+          </button>
+          <button type="button" class="btn btn-sm" id="btn-export" onclick="exportSummary()">
+            Xuất kết quả (.txt)
+          </button>
+          <button type="button" class="btn btn-sm" id="btn-reset" onclick="handleReset(this)">
+            Làm lại từ đầu
+          </button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="control-group">
+          <span class="control-label">Chế độ làm bài</span>
+          <div class="segmented" role="group" aria-label="Chế độ làm bài">
+            <button type="button" class="seg-btn active" id="mode-practice" onclick="setMode('practice')">Luyện tập (Giải ngay)</button>
+            <button type="button" class="seg-btn" id="mode-exam" onclick="setMode('exam')">Thi thử (Nộp bài mới chấm)</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Kiểu hiển thị</span>
+          <div class="segmented" role="group" aria-label="Kiểu hiển thị">
+            <button type="button" class="seg-btn active" id="view-single" onclick="setViewMode('single')">Từng câu</button>
+            <button type="button" class="seg-btn" id="view-list" onclick="setViewMode('list')">Danh sách đầy đủ</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Thao tác chấm bài</span>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-submit-exam" onclick="submitExam()">
+            Nộp bài &amp; Chấm điểm
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Quick Formula Reference Drawer -->
+    <section class="ref-drawer" id="ref-drawer" aria-label="Bảng tra công thức Chương 1">
+      <div class="header-top">
+        <div>
+          <span class="control-label">Tài liệu hỗ trợ tra cứu nhanh</span>
+          <h2 class="rail-title">Thông số 3 kiểu mạng tinh thể điển hình &amp; Chỉ số Miller</h2>
+        </div>
+        <button type="button" class="btn btn-sm" onclick="toggleRefDrawer()">Đóng bảng tra</button>
+      </div>
+      <div class="ref-table-wrap">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Kiểu mạng</th>
+              <th>Ký hiệu</th>
+              <th>Số nguyên tử (n)</th>
+              <th>Số sắp xếp (K)</th>
+              <th>Phương xếp sít</th>
+              <th>Hằng số mạng (a)</th>
+              <th>Mật độ xếp (M<sub>v</sub>)</th>
+              <th>Kim loại điển hình</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Lập phương tâm mặt (LPTM)</td>
+              <td class="mono">A1 (FCC)</td>
+              <td class="mono">4</td>
+              <td class="mono">12</td>
+              <td class="mono">&lt;110&gt;</td>
+              <td class="mono">a = 4R / √2 ≈ 2,828R</td>
+              <td class="mono">74% (0,74)</td>
+              <td>Cu, Ag, Au, Ni, Al, γ-Fe</td>
+            </tr>
+            <tr>
+              <td>Lập phương tâm khối (LPTK)</td>
+              <td class="mono">A2 (BCC)</td>
+              <td class="mono">2</td>
+              <td class="mono">8</td>
+              <td class="mono">&lt;111&gt;</td>
+              <td class="mono">a = 4R / √3 ≈ 2,309R</td>
+              <td class="mono">68% (0,68)</td>
+              <td>α-Fe, Cr, W, Mo, V, Ti-β</td>
+            </tr>
+            <tr>
+              <td>Lục giác xếp chặt (SPXC)</td>
+              <td class="mono">A3 (HCP)</td>
+              <td class="mono">6 (cơ sở kép)</td>
+              <td class="mono">12</td>
+              <td class="mono">Đáy lục giác</td>
+              <td class="mono">c/a ≈ 1,633 (lý tưởng)</td>
+              <td class="mono">74% (0,74)</td>
+              <td>Mg, Zn, Cd, Be, Ti-α</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin:0; color:var(--on-surface-variant); font-size:0.9rem;">
+        <strong>Ghi nhớ nhanh:</strong> Mặt tinh thể sáu phương <span class="mono">(hkil)</span> có <span class="mono">i = -(h + k)</span>. Lỗ hổng trong A1: 4 lỗ hổng tám mặt (kích thước <span class="mono">0,82R</span>) và 8 lỗ hổng bốn mặt (kích thước <span class="mono">0,45R</span>). Biên giới hạt góc nhỏ: <span class="mono">&lt; 5°</span>, góc lớn: <span class="mono">&gt; 5°</span>.
+      </p>
+    </section>
+
+    <!-- Score & Level Breakdown Strip -->
+    <section class="metrics-strip" aria-label="Thống kê kết quả">
+      <div class="metric-card">
+        <span class="metric-label">Điểm số tự động</span>
+        <span class="metric-value accent" id="stat-score">0,0 / 10</span>
+        <span class="metric-sub" id="stat-correct-summary">0 / 30 câu đúng · Chưa chấm hết</span>
+        <div class="progress-track"><div class="progress-fill" id="bar-total"></div></div>
+      </div>
+
+      <div class="metric-card">
+        <span class="metric-label">Nhận biết (Câu 1–12)</span>
+        <span class="metric-value" id="stat-nb">0 / 12</span>
+        <span class="metric-sub" id="stat-nb-sub">Đã trả lời: 0/12</span>
+        <div class="progress-track"><div class="progress-fill" id="bar-nb"></div></div>
+      </div>
+
+      <div class="metric-card">
+        <span class="metric-label">Thông hiểu (Câu 13–24)</span>
+        <span class="metric-value positive" id="stat-th">0 / 12</span>
+        <span class="metric-sub" id="stat-th-sub">Đã trả lời: 0/12</span>
+        <div class="progress-track"><div class="progress-fill sage" id="bar-th"></div></div>
+      </div>
+
+      <div class="metric-card">
+        <span class="metric-label">Vận dụng (Câu 25–30)</span>
+        <span class="metric-value" id="stat-vd">0 / 6</span>
+        <span class="metric-sub" id="stat-vd-sub">Đã trả lời: 0/6 · Thời gian: <span id="stat-timer">00:00</span></span>
+        <div class="progress-track"><div class="progress-fill amber" id="bar-vd"></div></div>
+      </div>
+    </section>
+
+    <!-- Graded Summary Banner (visible after exam submission or full completion) -->
+    <section class="summary-panel" id="summary-panel" aria-live="polite">
+      <div class="header-top">
+        <div>
+          <span class="control-label">Báo cáo tổng kết bài làm</span>
+          <h2 class="rail-title" id="summary-headline">Kết quả đánh giá Chương 1</h2>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm btn-tertiary" onclick="setFilter('wrong')">Chỉ xem câu làm sai</button>
+          <button type="button" class="btn btn-sm" onclick="setFilter('all')">Xem tất cả 30 câu</button>
+        </div>
+      </div>
+      <div class="summary-grid" id="summary-topics-grid"></div>
+    </section>
+
+    <!-- Main Two-Column Workspace -->
+    <main class="workspace">
+      <section aria-label="Khu vực làm bài trắc nghiệm">
+        <div class="filter-row" role="group" aria-label="Lọc câu hỏi">
+          <button type="button" class="filter-chip active" data-filter="all" onclick="setFilter('all')">Tất cả (30)</button>
+          <button type="button" class="filter-chip" data-filter="nb" onclick="setFilter('nb')">Nhận biết (12)</button>
+          <button type="button" class="filter-chip" data-filter="th" onclick="setFilter('th')">Thông hiểu (12)</button>
+          <button type="button" class="filter-chip" data-filter="vd" onclick="setFilter('vd')">Vận dụng (6)</button>
+          <button type="button" class="filter-chip" data-filter="unanswered" onclick="setFilter('unanswered')">Chưa làm</button>
+          <button type="button" class="filter-chip" data-filter="wrong" onclick="setFilter('wrong')">Làm sai</button>
+        </div>
+
+        <div class="questions-stack" id="questions-container"></div>
+      </section>
+
+      <aside class="nav-rail" aria-label="Bảng điều hướng câu hỏi">
+        <div>
+          <span class="control-label">Điều hướng nhanh</span>
+          <h2 class="rail-title">Ma trận 30 câu hỏi</h2>
+        </div>
+
+        <div>
+          <p class="matrix-section-label">Nhận biết (1–12)</p>
+          <div class="q-matrix" id="matrix-nb"></div>
+        </div>
+
+        <div>
+          <p class="matrix-section-label">Thông hiểu (13–24)</p>
+          <div class="q-matrix" id="matrix-th"></div>
+        </div>
+
+        <div>
+          <p class="matrix-section-label">Vận dụng (25–30)</p>
+          <div class="q-matrix" id="matrix-vd"></div>
+        </div>
+
+        <div class="matrix-legend">
+          <span class="legend-item"><i class="legend-dot empty"></i> Chưa làm</span>
+          <span class="legend-item"><i class="legend-dot selected"></i> Đã chọn</span>
+          <span class="legend-item"><i class="legend-dot correct"></i> Đúng</span>
+          <span class="legend-item"><i class="legend-dot wrong"></i> Sai</span>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="rail-submit-btn" onclick="submitExam()">
+          Nộp bài &amp; Chấm điểm
+        </button>
+      </aside>
+    </main>
+
+    <footer class="footer-note">
+      <span>Nội dung biên soạn theo Đề cương chi tiết học phần Vật liệu học (002170) và Tài liệu học tập Chương 1: Cấu trúc tinh thể của vật liệu.</span>
+      <span class="mono">12 Nhận biết · 12 Thông hiểu · 6 Vận dụng</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // Inline crystallographic SVG helpers using CSS variables only
+    function getSvgDiagram(type) {
+      if (type === 'bcc') {
+        return `
+          <div class="diagram-well">
+            <svg width="240" height="190" viewBox="0 0 240 190" aria-hidden="true">
+              <polygon points="60,55 160,55 190,30 90,30" fill="none" stroke="var(--outline)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <line x1="60" y1="55" x2="60" y2="155" stroke="var(--outline)" stroke-width="1.5"/>
+              <line x1="160" y1="55" x2="160" y2="155" stroke="var(--outline)" stroke-width="1.5"/>
+              <line x1="190" y1="30" x2="190" y2="130" stroke="var(--outline)" stroke-width="1.5"/>
+              <line x1="90" y1="30" x2="90" y2="130" stroke="var(--outline)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <line x1="60" y1="155" x2="160" y2="155" stroke="var(--outline)" stroke-width="1.5"/>
+              <line x1="160" y1="155" x2="190" y2="130" stroke="var(--outline)" stroke-width="1.5"/>
+              <line x1="60" y1="155" x2="90" y2="130" stroke="var(--outline)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <line x1="90" y1="130" x2="190" y2="130" stroke="var(--outline)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <line x1="60" y1="155" x2="190" y2="30" stroke="var(--data-3)" stroke-width="2" stroke-dasharray="5 3"/>
+              <circle cx="90" cy="30" r="8" fill="var(--data-1)" opacity="0.8"/>
+              <circle cx="190" cy="30" r="8" fill="var(--data-1)"/>
+              <circle cx="60" cy="55" r="8" fill="var(--data-1)"/>
+              <circle cx="160" cy="55" r="8" fill="var(--data-1)"/>
+              <circle cx="90" cy="130" r="8" fill="var(--data-1)" opacity="0.75"/>
+              <circle cx="190" cy="130" r="8" fill="var(--data-1)"/>
+              <circle cx="60" cy="155" r="8" fill="var(--data-1)"/>
+              <circle cx="160" cy="155" r="8" fill="var(--data-1)"/>
+              <circle cx="125" cy="92.5" r="11" fill="var(--data-3)" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <text x="142" y="96" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">Tâm khối</text>
+              <text x="108" y="174" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="11">a</text>
+            </svg>
+            <span class="diagram-caption">Ô cơ sở mạng Lập phương tâm khối (A2) — xếp sít theo đường chéo khối &lt;111&gt;</span>
+          </div>
+        `;
+      }
+      if (type === 'fcc') {
+        return `
+          <div class="diagram-well">
+            <svg width="240" height="190" viewBox="0 0 240 190" aria-hidden="true">
+              <rect x="60" y="55" width="100" height="100" fill="none" stroke="var(--outline)" stroke-width="1.5"/>
+              <polyline points="60,55 90,30 190,30 190,130 160,155" fill="none" stroke="var(--outline)" stroke-width="1.5"/>
+              <line x1="160" y1="55" x2="190" y2="30" stroke="var(--outline)" stroke-width="1.5"/>
+              <line x1="90" y1="30" x2="90" y2="130" stroke="var(--outline)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <line x1="60" y1="155" x2="90" y2="130" stroke="var(--outline)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <line x1="90" y1="130" x2="190" y2="130" stroke="var(--outline)" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <line x1="60" y1="55" x2="160" y2="155" stroke="var(--data-2)" stroke-width="2" stroke-dasharray="5 3"/>
+              <circle cx="60" cy="55" r="7" fill="var(--data-1)"/>
+              <circle cx="160" cy="55" r="7" fill="var(--data-1)"/>
+              <circle cx="60" cy="155" r="7" fill="var(--data-1)"/>
+              <circle cx="160" cy="155" r="7" fill="var(--data-1)"/>
+              <circle cx="90" cy="30" r="7" fill="var(--data-1)" opacity="0.8"/>
+              <circle cx="190" cy="30" r="7" fill="var(--data-1)"/>
+              <circle cx="90" cy="130" r="7" fill="var(--data-1)" opacity="0.8"/>
+              <circle cx="190" cy="130" r="7" fill="var(--data-1)"/>
+              <circle cx="110" cy="105" r="9" fill="var(--data-2)" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <circle cx="140" cy="80" r="8" fill="var(--data-2)" opacity="0.75"/>
+              <circle cx="125" cy="42.5" r="8" fill="var(--data-2)"/>
+              <circle cx="125" cy="142.5" r="8" fill="var(--data-2)" opacity="0.85"/>
+              <circle cx="75" cy="92.5" r="8" fill="var(--data-2)" opacity="0.85"/>
+              <circle cx="175" cy="92.5" r="8" fill="var(--data-2)"/>
+            </svg>
+            <span class="diagram-caption">Ô cơ sở mạng Lập phương tâm mặt (A1) — xếp sít theo đường chéo mặt &lt;110&gt;</span>
+          </div>
+        `;
+      }
+      if (type === 'miller25') {
+        return `
+          <div class="diagram-well">
+            <svg width="260" height="200" viewBox="0 0 260 200" aria-hidden="true">
+              <line x1="75" y1="135" x2="75" y2="25" stroke="var(--on-surface-variant)" stroke-width="1.5"/>
+              <line x1="75" y1="135" x2="215" y2="135" stroke="var(--on-surface-variant)" stroke-width="1.5"/>
+              <line x1="75" y1="135" x2="28" y2="178" stroke="var(--on-surface-variant)" stroke-width="1.5"/>
+              <text x="64" y="22" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="12">z</text>
+              <text x="220" y="139" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="12">y</text>
+              <text x="15" y="185" fill="var(--on-surface-variant)" font-family="var(--font-label)" font-size="12">x</text>
+              <rect x="75" y="45" width="90" height="90" fill="none" stroke="var(--outline)" stroke-width="1.3"/>
+              <polyline points="75,45 45,73 45,163 135,163 165,135" fill="none" stroke="var(--outline)" stroke-width="1.3"/>
+              <line x1="165" y1="45" x2="135" y2="73" stroke="var(--outline)" stroke-width="1.3"/>
+              <line x1="45" y1="73" x2="135" y2="73" stroke="var(--outline)" stroke-width="1.3"/>
+              <line x1="135" y1="73" x2="135" y2="163" stroke="var(--outline)" stroke-width="1.3"/>
+              <polygon points="45,163 135,163 165,90 75,90" fill="var(--data-1)" fill-opacity="0.24" stroke="var(--data-1)" stroke-width="2"/>
+              <circle cx="45" cy="163" r="4" fill="var(--data-3)"/>
+              <circle cx="75" cy="90" r="4" fill="var(--data-3)"/>
+              <text x="28" y="162" fill="var(--data-3)" font-family="var(--font-label)" font-size="11">1a</text>
+              <text x="82" y="88" fill="var(--data-3)" font-family="var(--font-label)" font-size="11">1/2 c</text>
+            </svg>
+            <span class="diagram-caption">Mặt tinh thể cắt Ox tại 1a, song song Oy (∞), cắt Oz tại c/2</span>
+          </div>
+        `;
+      }
+      if (type === 'dislocation') {
+        return `
+          <div class="diagram-well">
+            <svg width="280" height="170" viewBox="0 0 280 170" aria-hidden="true">
+              <rect x="25" y="25" width="230" height="120" rx="4" fill="none" stroke="var(--outline)" stroke-width="1.5"/>
+              <line x1="25" y1="85" x2="255" y2="85" stroke="var(--outline-variant)" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <path d="M 85 135 C 85 95, 165 85, 200 85" fill="none" stroke="var(--data-3)" stroke-width="2.5"/>
+              <circle cx="85" cy="135" r="5" fill="var(--data-1)"/>
+              <circle cx="200" cy="85" r="5" fill="var(--data-4)"/>
+              <line x1="125" y1="145" x2="185" y2="145" stroke="var(--data-1)" stroke-width="2"/>
+              <polygon points="185,145 177,141 177,149" fill="var(--data-1)"/>
+              <text x="72" y="154" fill="var(--data-1)" font-family="var(--font-label)" font-size="11">A (xoắn)</text>
+              <text x="206" y="80" fill="var(--data-4)" font-family="var(--font-label)" font-size="11">B (biên)</text>
+              <text x="148" y="160" fill="var(--data-1)" font-family="var(--font-label)" font-size="11">b</text>
+              <text x="120" y="65" fill="var(--data-3)" font-family="var(--font-label)" font-size="11">Đường lệch AB</text>
+            </svg>
+            <span class="diagram-caption">Đường lệch hỗn hợp AB trên mặt phẳng trượt (đầu A: lệch xoắn; đầu B: lệch biên)</span>
+          </div>
+        `;
+      }
+      return '';
+    }
+
+    const QUESTIONS = [
+      // ==================== 12 CÂU NHẬN BIẾT (1 - 12) ====================
+      {
+        id: 1,
+        level: 'nb',
+        levelLabel: 'Nhận biết',
+        topic: '1.1 Cấu tạo nguyên tử',
+        stem: `Ở trạng thái bình thường, một nguyên tử trung hòa về điện là do nguyên nhân nào sau đây?`,
+        options: {
+          A: `Số hạt proton trong hạt nhân bằng số hạt nơtron trong hạt nhân.`,
+          B: `Số hạt proton mang điện dương bằng số hạt electron mang điện âm.`,
+          C: `Khối lượng hạt nhân bằng tổng khối lượng các lớp vỏ electron.`,
+          D: `Các electron luôn đứng yên trên các quỹ đạo cân bằng quanh hạt nhân.`
+        },
+        correct: 'B',
+        correctReason: `Trong nguyên tử, proton mang điện tích dương (+1) và electron mang điện tích âm (-1) có độ lớn điện tích bằng nhau, còn nơtron không mang điện. Ở trạng thái thường, số proton bằng số electron (đặc trưng bởi số thứ tự Z) nên tổng điện tích bằng không.`,
+        wrongReasons: {
+          A: `Số proton và số nơtron không nhất thiết bằng nhau (các đồng vị của cùng một nguyên tố có số proton như nhau nhưng số nơtron khác nhau), hơn nữa nơtron không mang điện nên không quyết định sự trung hòa điện.`,
+          C: `Khối lượng của proton và nơtron lớn hơn khối lượng electron khoảng 1830 lần, nên khối lượng hạt nhân chiếm hầu hết khối lượng nguyên tử chứ không bằng khối lượng lớp vỏ electron.`,
+          D: `Các electron chuyển động liên tục xung quanh hạt nhân theo các lớp năng lượng, không đứng yên.`
+        }
+      },
+      {
+        id: 2,
+        level: 'nb',
+        levelLabel: 'Nhận biết',
+        topic: '1.1 Liên kết nguyên tử',
+        stem: `Đặc trưng bản chất của liên kết kim loại trong vật liệu rắn là gì?`,
+        options: {
+          A: `Sự trao đổi hoàn toàn electron hóa trị từ nguyên tử này sang nguyên tử khác tạo cặp ion trái dấu.`,
+          B: `Sự dùng chung các cặp electron hóa trị theo những hướng không gian xác định giữa hai nguyên tử.`,
+          C: `Các ion dương nằm tại nút mạng được bao quanh bởi đám mây các electron tự do dùng chung toàn khối.`,
+          D: `Lực hút tĩnh điện yếu giữa các phân tử trung hòa do sự phân cực lưỡng cực tức thời.`
+        },
+        correct: 'C',
+        correctReason: `Trong kim loại, các nguyên tử dễ nhường electron lớp ngoài cùng tạo thành các ion dương sắp xếp tại các nút mạng tinh thể, còn các electron hóa trị tách ra trở thành "khí/đám mây electron tự do" chuyển động tự do trong toàn bộ mạng, liên kết các ion dương lại với nhau.`,
+        wrongReasons: {
+          A: `Đây là bản chất của liên kết ion (thường gặp trong muối và nhiều vật liệu gốm ceramic như NaCl, MgO).`,
+          B: `Đây là bản chất của liên kết cộng hóa trị có tính định hướng cao (như trong kim cương, silic).`,
+          D: `Đây là bản chất của liên kết thứ cấp Van Der Waals.`
+        }
+      },
+      {
+        id: 3,
+        level: 'nb',
+        levelLabel: 'Nhận biết',
+        topic: '1.1 Liên kết nguyên tử',
+        stem: `Trong 4 loại liên kết nguyên tử/phân tử cơ bản của vật chất, loại liên kết nào có năng lượng liên kết yếu nhất và thường xuất hiện giữa các mạch phân tử polyme?`,
+        options: {
+          A: `Liên kết Van Der Waals.`,
+          B: `Liên kết ion.`,
+          C: `Liên kết cộng hóa trị.`,
+          D: `Liên kết kim loại.`
+        },
+        correct: 'A',
+        correctReason: `Liên kết Van Der Waals là liên kết vật lý yếu hình thành do tương tác giữa các đám mây điện tử và lưỡng cực điện giữa các phân tử trung hòa, phổ biến giữ các mạch đại phân tử polyme nhiệt dẻo hoặc phân tử khí hóa rắn.`,
+        wrongReasons: {
+          B: `Liên kết ion là liên kết hóa học rất bền vững, năng lượng liên kết lớn, khiến vật liệu có độ cứng và nhiệt độ nóng chảy cao.`,
+          C: `Liên kết cộng hóa trị là liên kết hóa học mạnh (như liên kết C–C trong kim cương hoặc dọc theo mạch chính polyme), không phải liên kết yếu giữa các mạch.`,
+          D: `Liên kết kim loại là liên kết chính mạnh, bền, đặc trưng cho các tinh thể kim loại.`
+        }
+      },
+      {
+        id: 4,
+        level: 'nb',
+        levelLabel: 'Nhận biết',
+        topic: '1.2 Sắp xếp nguyên tử',
+        stem: `Khi vật chất chuyển từ trạng thái lỏng sang trạng thái rắn tinh thể (quá trình kết tinh), hiện tượng nào thường xảy ra?`,
+        options: {
+          A: `Thể tích khối chất tăng mạnh vì các nguyên tử tách xa nhau hơn.`,
+          B: `Các nguyên tử xếp chặt hơn theo trật tự xa nên thường kèm theo sự giảm thể tích.`,
+          C: `Mọi liên kết nguyên tử bị phá vỡ hoàn toàn để tạo cấu trúc ngẫu nhiên.`,
+          D: `Vật liệu chuyển từ tính dị hướng sang tính đẳng hướng hoàn toàn.`
+        },
+        correct: 'B',
+        correctReason: `Chất lỏng chỉ có trật tự gần (~0,25 nm) và độ xếp chặt kém hơn chất rắn tinh thể. Khi kết tinh, các nguyên tử sắp xếp lại chặt chẽ và có trật tự xa trong mạng tinh thể nên thể tích của khối vật chất thường giảm đi (hiện tượng co ngót khi đông đặc).`,
+        wrongReasons: {
+          A: `Ngược lại với bản chất thông thường của kim loại và hợp kim: độ xếp chặt của pha rắn tinh thể cao hơn pha lỏng nên thể tích giảm chứ không tăng mạnh.`,
+          C: `Khi kết tinh, nguyên tử chuyển từ trạng thái linh hoạt sang trạng thái dao động quanh vị trí cân bằng bền vững tại nút mạng nhờ thiết lập trật tự xa, không phải phá vỡ liên kết.`,
+          D: `Chất lỏng có tính đẳng hướng, còn đơn tinh thể kết tinh từ lỏng lại có tính dị hướng (tính chất phụ thuộc phương).`
+        }
+      },
+      {
+        id: 5,
+        level: 'nb',
+        levelLabel: 'Nhận biết',
+        topic: '1.2 Chất rắn tinh thể & vô định hình',
+        stem: `Điểm khác biệt cơ bản về cấu trúc giữa chất rắn tinh thể và chất rắn vô định hình là gì?`,
+        options: {
+          A: `Chất rắn vô định hình chỉ gồm các nguyên tử kim loại, còn tinh thể chỉ gồm phi kim.`,
+          B: `Chất rắn tinh thể có sắp xếp nguyên tử theo cả trật tự gần và trật tự xa, còn vô định hình chỉ có trật tự gần.`,
+          C: `Chất rắn vô định hình luôn có nhiệt độ nóng chảy cố định và cao hơn tinh thể.`,
+          D: `Chất rắn tinh thể luôn có tính đẳng hướng theo mọi phương, còn vô định hình luôn dị hướng.`
+        },
+        correct: 'B',
+        correctReason: `Trong chất rắn tinh thể (kim loại, nhiều gốm ceramic), các nguyên tử sắp xếp tuần hoàn, đều đặn trên khoảng cách lớn (vừa có trật tự gần, vừa có trật tự xa). Chất rắn vô định hình (như thủy tinh silicat thông thường) các nguyên tử không đủ thời gian/độ linh hoạt để xếp trật tự xa nên chỉ tồn tại trật tự gần.`,
+        wrongReasons: {
+          A: `Trong điều kiện kết tinh thông thường, toàn bộ kim loại đều có cấu trúc tinh thể, còn thủy tinh vô định hình lại cấu tạo từ phi kim/oxit như SiO₂.`,
+          C: `Chất rắn vô định hình không có nhiệt độ nóng chảy xác định mà mềm dần trong một khoảng nhiệt độ; chính chất rắn tinh thể mới có nhiệt độ nóng chảy xác định.`,
+          D: `Trái lại: giống chất lỏng, chất rắn vô định hình có tính đẳng hướng (tính chất như nhau theo mọi phương), còn đơn tinh thể có tính dị hướng.`
+        }
+      },
+      {
+        id: 6,
+        level: 'nb',
+        levelLabel: 'Nhận biết',
+        topic: '1.3 Khái niệm mạng tinh thể',
+        stem: `Hằng số mạng (hay chu kỳ tuần hoàn) của một ô cơ sở trong mạng tinh thể được xác định bởi đại lượng nào?`,
+        options: {
+          A: `Bán kính R của một quả cầu nguyên tử đơn lẻ.`,
+          B: `Môđun của ba vectơ đơn vị a, b, c dọc theo ba cạnh ô cơ sở.`,
+          C: `Tổng số nguyên tử nằm bên trong toàn bộ vật mẫu.`,
+          D: `Tỉ số giữa khối lượng riêng và khối lượng nguyên tử.`
+        },
+        correct: 'B',
+        correctReason: `Ô cơ sở được dựng trên ba vectơ đơn vị a, b, c ứng với ba trục tọa độ Ox, Oy, Oz và ba góc hợp giữa chúng (α, β, γ). Môđun (độ dài cạnh) a, b, c chính là kích thước ô cơ sở, gọi là hằng số mạng hay chu kỳ tuần hoàn theo ba chiều.`,
+        wrongReasons: {
+          A: `Bán kính nguyên tử R là kích thước của một nguyên tử; hằng số mạng phụ thuộc vào cả R và kiểu sắp xếp ô cơ sở (ví dụ a = 4R/√2 hay 4R/√3), không đơn thuần bằng R.`,
+          C: `Tổng số nguyên tử của mẫu phụ thuộc kích thước vật mẫu vĩ mô, còn hằng số mạng là đại lượng đặc trưng vi mô cố định của ô cơ sở (cỡ Å hoặc nm).`,
+          D: `Tỉ số này liên quan đến thể tích mol nguyên tử chứ không phải định nghĩa trực tiếp của hằng số mạng.`
+        }
+      },
+      {
+        id: 7,
+        level: 'nb',
+        levelLabel: 'Nhận biết',
+        topic: '1.4 Cấu trúc điển hình',
+        diagram: 'bcc',
+        stem: `Trong ô cơ sở của mạng lập phương tâm khối (LPTK, ký hiệu A2), số nguyên tử n thuộc về một ô cơ sở và số sắp xếp K lần lượt bằng bao nhiêu?`,
+        options: {
+          A: `n = 2 và K = 8.`,
+          B: `n = 4 và K = 12.`,
+          C: `n = 2 và K = 12.`,
+          D: `n = 6 và K = 12.`
+        },
+        correct: 'A',
+        correctReason: `Ô cơ sở A2 có 8 nguyên tử ở 8 đỉnh (mỗi đỉnh đóng góp 1/8) và 1 nguyên tử nằm trọn ở tâm khối, nên n = 8×(1/8) + 1 = 2. Nguyên tử ở tâm khối tiếp xúc với đúng 8 nguyên tử ở 8 đỉnh nên số sắp xếp (số lân cận gần nhất) K = 8.`,
+        wrongReasons: {
+          B: `n = 4 và K = 12 là thông số của mạng lập phương tâm mặt (A1), không phải tâm khối (A2).`,
+          C: `Số nguyên tử n = 2 là đúng với A2, nhưng K = 12 là sai (K = 12 thuộc về các mạng xếp chặt A1 và A3).`,
+          D: `n = 6 và K = 12 là thông số của ô cơ sở lục giác xếp chặt (A3).`
+        }
+      },
+      {
+        id: 8,
+        level: 'nb',
+        levelLabel: 'Nhận biết',
+        topic: '1.4 Cấu trúc điển hình',
+        stem: `Nhóm các kim loại điển hình nào sau đây đều có cấu trúc mạng tinh thể lập phương tâm mặt (A1) ở điều kiện tương ứng?`,
+        options: {
+          A: `Cu, Ag, Au, Ni, Al, γ-Fe.`,
+          B: `α-Fe, Cr, W, Mo, V.`,
+          C: `Mg, Zn, Cd, Be, Ti-α.`,
+          D: `Si, Ge, Sn trắng, Bi.`
+        },
+        correct: 'A',
+        correctReason: `Theo giáo trình Vật liệu học, các nguyên tố kim loại Cu, Ag, Au, Ni, Al và dạng thù hình γ-Fe (ở 911–1392 °C) đều đặc trưng bởi cấu trúc mạng lập phương tâm mặt (A1).`,
+        wrongReasons: {
+          B: `Đây là các kim loại điển hình có kiểu mạng lập phương tâm khối (A2).`,
+          C: `Đây là các kim loại điển hình có kiểu mạng lục giác xếp chặt (A3).`,
+          D: `Si, Ge có mạng kim cương; Sn trắng có mạng chính phương tâm khối; Bi có mạng mặt thoi — không thuộc nhóm A1.`
+        }
+      },
+      {
+        id: 9,
+        level: 'nb',
+        levelLabel: 'Nhận biết',
+        topic: '1.4 Cấu trúc điển hình',
+        diagram: 'fcc',
+        stem: `Mật độ xếp (tỉ lệ phần thể tích nguyên tử chiếm chỗ trong ô cơ sở) của mạng lập phương tâm mặt (A1) và mạng lục giác xếp chặt (A3) đều đạt giá trị bằng bao nhiêu?`,
+        options: {
+          A: `52%.`,
+          B: `68%.`,
+          C: `74%.`,
+          D: `82%.`
+        },
+        correct: 'C',
+        correctReason: `Mạng A1 và A3 là hai cấu trúc xếp chặt nhất đối với các quả cầu đồng nhất. Tính toán hình học cho thấy tỷ lệ thể tích các nguyên tử chiếm chỗ trong ô cơ sở đạt giá trị cực đại là π/(3√2) ≈ 0,74 hay 74%.`,
+        wrongReasons: {
+          A: `52% (≈ π/6) là mật độ xếp của mạng lập phương đơn giản (rất thưa, hiếm gặp ở kim loại trừ Po-α).`,
+          B: `68% (≈ π√3/8) là mật độ xếp của mạng lập phương tâm khối (A2).`,
+          D: `82% là con số lớn hơn giới hạn xếp chặt lý thuyết của các quả cầu cứng đồng kích thước trong không gian 3D (74%), do đó không tồn tại.`
+        }
+      },
+      {
+        id: 10,
+        level: 'nb',
+        levelLabel: 'Nhận biết',
+        topic: '1.5 Sai lệch mạng tinh thể',
+        stem: `Biên giới hạt và biên giới siêu hạt trong vật liệu đa tinh thể thuộc loại sai lệch mạng tinh thể nào?`,
+        options: {
+          A: `Sai lệch điểm.`,
+          B: `Sai lệch đường.`,
+          C: `Sai lệch mặt.`,
+          D: `Sai lệch khối.`
+        },
+        correct: 'C',
+        correctReason: `Sai lệch mặt là loại sai lệch có kích thước lớn theo hai chiều và rất nhỏ (chỉ vài đến hàng trăm hằng số mạng) theo chiều thứ ba. Trong tinh thể, sai lệch mặt chủ yếu gồm biên giới hạt, biên giới siêu hạt, sai lệch xếp, mặt đối tinh và mặt ngoài tinh thể.`,
+        wrongReasons: {
+          A: `Sai lệch điểm có kích thước nhỏ (cỡ thông số mạng) theo cả ba chiều (nút trống, nguyên tử xen kẽ, tạp chất thay thế).`,
+          B: `Sai lệch đường có kích thước lớn theo một chiều và rất nhỏ theo hai chiều còn lại (lệch biên, lệch xoắn, lệch hỗn hợp).`,
+          D: `Sai lệch khối (rỗ xốp, nứt tế vi, tạp chất pha thứ hai lớn) phát triển theo cả ba chiều không gian, không phải bản chất bề mặt tiếp giáp giữa các hạt.`
+        }
+      },
+      {
+        id: 11,
+        level: 'nb',
+        levelLabel: 'Nhận biết',
+        topic: '1.5 Sai lệch mạng tinh thể',
+        stem: `Mối quan hệ hình học giữa vectơ Burgers b⃗ và trục lệch đối với lệch biên và lệch xoắn như thế nào?`,
+        options: {
+          A: `Ở lệch biên b⃗ vuông góc với trục lệch; ở lệch xoắn b⃗ song song với trục lệch.`,
+          B: `Ở lệch biên b⃗ song song với trục lệch; ở lệch xoắn b⃗ vuông góc với trục lệch.`,
+          C: `Cả lệch biên và lệch xoắn đều có b⃗ vuông góc với trục lệch.`,
+          D: `Cả lệch biên và lệch xoắn đều có vectơ Burgers bằng 0.`
+        },
+        correct: 'A',
+        correctReason: `Theo định nghĩa hình học từ vòng Burgers: lệch biên có vectơ Burgers vuông góc với đường trục lệch (b⃗ ⊥ trục lệch), còn lệch xoắn có vectơ Burgers song song với đường trục lệch (b⃗ ∥ trục lệch).`,
+        wrongReasons: {
+          B: `Đã đảo ngược quan hệ góc giữa hai loại lệch cơ bản này.`,
+          C: `Chỉ lệch biên có vectơ Burgers vuông góc với trục lệch; lệch xoắn có phương trượt trùng phương trục lệch.`,
+          D: `Nếu vectơ Burgers bằng 0 thì không có sự khép hở của vòng Burgers, tức là mạng tinh thể hoàn hảo không chứa lệch.`
+        }
+      },
+      {
+        id: 12,
+        level: 'nb',
+        levelLabel: 'Nhận biết',
+        topic: '1.5 Sai lệch mạng tinh thể',
+        stem: `Theo phân loại trong tài liệu học tập, căn cứ vào góc lệch định hướng giữa hai vùng tinh thể kề nhau, ranh giới phân chia giữa biên giới góc nhỏ và biên giới góc lớn là bao nhiêu?`,
+        options: {
+          A: `1°.`,
+          B: `5°.`,
+          C: `15°.`,
+          D: `45°.`
+        },
+        correct: 'B',
+        correctReason: `Theo mục 1.5.3 tài liệu Vật liệu học, tùy mức độ định hướng khác nhau của tinh thể ở hai phía biên giới: nếu góc lệch định hướng nhỏ hơn 5° thì là biên giới góc nhỏ (biên giới siêu hạt), còn lớn hơn 5° gọi là biên giới góc lớn.`,
+        wrongReasons: {
+          A: `1° nằm trong phạm vi góc nhỏ nhưng không phải ngưỡng phân chia tiêu chuẩn được quy ước trong tài liệu.`,
+          C: `Một số giáo trình nước ngoài dùng mốc 10–15°, tuy nhiên trong Đề cương và Tài liệu học tập chính thức của môn học này quy định mốc phân chia là 5°.`,
+          D: `45° là góc định hướng rất lớn (nhiều mạng lập phương chỉ đối xứng tối đa quanh 45°), không phải ngưỡng ranh giới.`
+        }
+      },
+
+      // ==================== 12 CÂU THÔNG HIỂU (13 - 24) ====================
+      {
+        id: 13,
+        level: 'th',
+        levelLabel: 'Thông hiểu',
+        topic: '1.1 Liên kết & Tính chất',
+        stem: `Vì sao vật liệu kim loại có tính dẻo và khả năng dẫn điện tốt hơn hẳn so với vật liệu gốm (ceramic) có liên kết ion hoặc cộng hóa trị?`,
+        options: {
+          A: `Vì kim loại có mật độ lỗ trống rất lớn giúp dòng điện đi qua dễ dàng.`,
+          B: `Vì liên kết kim loại không có tính định hướng và có đám mây electron tự do, cho phép các lớp ion trượt lên nhau mà không phá hủy liên kết.`,
+          C: `Vì nguyên tử kim loại có khối lượng nhỏ hơn nhiều so với ion của vật liệu ceramic.`,
+          D: `Vì vật liệu kim loại ở trạng thái vô định hình nên không bị cản trở khi biến dạng.`
+        },
+        correct: 'B',
+        correctReason: `Đám mây electron tự do mang điện linh động giúp dẫn điện và dẫn nhiệt rất tốt. Đồng thời, liên kết kim loại mang tính không định hướng: khi các mặt nguyên tử trượt tương đối qua nhau dưới ứng suất, các ion dương vẫn được bao bọc bởi biển electron tự do nên liên kết không bị đứt gãy tức thì như liên kết ion/cộng hóa trị (vốn đẩy nhau khi ion cùng dấu đối diện hoặc đứt gãy liên kết định hướng).`,
+        wrongReasons: {
+          A: `Lỗ trống thực tế làm tăng tán xạ electron, gây tăng điện trở chứ không giúp dẫn điện tốt hơn.`,
+          C: `Nhiều kim loại (W, Pb, Fe, Cu) có khối lượng nguyên tử lớn hơn rất nhiều so với các nguyên tố trong ceramic (Al, O, Si, C, N).`,
+          D: `Ở điều kiện kết tinh thông thường, toàn bộ kim loại kỹ thuật có cấu trúc tinh thể chứ không phải vô định hình.`
+        }
+      },
+      {
+        id: 14,
+        level: 'th',
+        levelLabel: 'Thông hiểu',
+        topic: '1.2 Sắp xếp nguyên tử',
+        stem: `Khi làm nguội hợp kim kim loại từ trạng thái lỏng với tốc độ làm nguội cực lớn (lớn hơn 10⁴ – 10⁹ °C/s), cấu trúc vật rắn thu được sẽ có đặc điểm gì?`,
+        options: {
+          A: `Tạo thành đơn tinh thể kích thước lớn có độ sạch cực cao.`,
+          B: `Nguyên tử không kịp sắp xếp theo trật tự xa, tạo ra vật rắn vô định hình hoặc vật rắn vi tinh thể cỡ nanomet.`,
+          C: `Các hạt tinh thể phát triển rất thô và xuất hiện nhiều pha trung gian ổn định.`,
+          D: `Kim loại chuyển sang trạng thái khí hóa rắn có mật độ xếp bằng 100%.`
+        },
+        correct: 'B',
+        correctReason: `Theo mục 1.2.4, nếu làm nguội cực nhanh với tốc độ vượt quá 10⁴–10⁹ °C/s, các nguyên tử kim loại không có đủ thời gian khuếch tán để sắp xếp lại theo trật tự xa của mạng tinh thể cân bằng, do đó "đóng băng" ở cấu trúc vô định hình (thủy tinh kim loại) hoặc chỉ hình thành các mầm tinh thể siêu nhỏ cỡ nanomet (vật rắn vi tinh thể).`,
+        wrongReasons: {
+          A: `Để chế tạo đơn tinh thể kích thước lớn cần làm nguội rất chậm và kiểm soát hướng kết tinh từ một mầm duy nhất, trái ngược hoàn toàn với làm nguội cực nhanh.`,
+          C: `Làm nguội càng chậm thì hạt càng thô; làm nguội nhanh tạo rất nhiều mầm nên hạt cực mịn hoặc vô định hình.`,
+          D: `Không có trạng thái "khí hóa rắn mật độ 100%" — mật độ xếp hình học tối đa của cầu đồng nhất chỉ là 74%.`
+        }
+      },
+      {
+        id: 15,
+        level: 'th',
+        levelLabel: 'Thông hiểu',
+        topic: '1.2 Đơn tinh thể & Đa tinh thể',
+        stem: `Vì sao đơn tinh thể có tính dị hướng rõ rệt trong khi hầu hết chi tiết kim loại đa tinh thể trong thực tế lại thể hiện tính đẳng hướng ở quy mô vĩ mô?`,
+        options: {
+          A: `Vì bên trong mỗi hạt của đa tinh thể có cấu trúc vô định hình.`,
+          B: `Vì đa tinh thể gồm vô số hạt tinh thể có phương mạng định hướng ngẫu nhiên khác nhau, làm trung bình hóa tính chất theo mọi phương.`,
+          C: `Vì đa tinh thể chỉ chứa một kiểu liên kết Van Der Waals đồng nhất.`,
+          D: `Vì đơn tinh thể có chứa biên giới hạt làm lệch hướng truyền lực.`
+        },
+        correct: 'B',
+        correctReason: `Mỗi hạt riêng lẻ trong đa tinh thể vẫn có mạng tinh thể dị hướng, nhưng vì có hàng triệu hạt nhỏ định hướng ngẫu nhiên theo mọi hướng trong không gian nên khi đo tính chất vĩ mô theo bất kỳ phương nào, kết quả là giá trị trung bình thống kê gần như giống nhau (đẳng hướng giả).`,
+        wrongReasons: {
+          A: `Mỗi hạt trong đa tinh thể đều có cấu trúc tinh thể có trật tự xa chứ không phải vô định hình.`,
+          C: `Kim loại đa tinh thể liên kết bằng liên kết kim loại, không phải Van Der Waals.`,
+          D: `Đơn tinh thể không có biên giới hạt (toàn bộ mẫu chỉ là một tinh thể duy nhất); biên giới hạt chỉ tồn tại ở vật liệu đa tinh thể.`
+        }
+      },
+      {
+        id: 16,
+        level: 'th',
+        levelLabel: 'Thông hiểu',
+        topic: '1.3 Chỉ số Miller',
+        stem: `Trong quy tắc xác định chỉ số Miller (hkl) của một mặt tinh thể trong hệ 3 trục, nếu mặt phẳng song song hoàn toàn với trục Oy thì chỉ số k bằng bao nhiêu và vì sao?`,
+        options: {
+          A: `k = ∞ vì đoạn chắn trên trục Oy là vô cực.`,
+          B: `k = 0 vì đoạn chắn trên Oy là ∞ và nghịch đảo 1/∞ = 0.`,
+          C: `k = 1 vì mặt phẳng có thể tịnh tiến qua điểm đơn vị y = 1.`,
+          D: `k = -1 để đảm bảo tổng h + k + l = 0.`
+        },
+        correct: 'B',
+        correctReason: `Chỉ số Miller được định nghĩa là bộ 3 số nguyên nhỏ nhất tỉ lệ với nghịch đảo các đoạn chắn trên 3 trục Ox, Oy, Oz. Khi mặt phẳng song song với trục Oy, nó không cắt Oy (giao điểm tại ∞), do đó k tỷ lệ với 1/∞ = 0.`,
+        wrongReasons: {
+          A: `∞ là giá trị đoạn chắn, còn chỉ số Miller phải lấy nghịch đảo của đoạn chắn; quy ước chuẩn không ghi ký hiệu ∞ trong (hkl).`,
+          C: `Nếu k = 1 thì mặt phẳng phải cắt trục Oy tại 1 đơn vị (hoặc tỉ lệ tương ứng), không thể song song với Oy.`,
+          D: `Hệ 3 trục (hkl) không có ràng buộc tổng h + k + l = 0; hệ thức i = -(h+k) chỉ áp dụng cho chỉ số phụ i trong hệ 4 trục sáu phương (hkil).`
+        }
+      },
+      {
+        id: 17,
+        level: 'th',
+        levelLabel: 'Thông hiểu',
+        topic: '1.3 Hệ tinh thể sáu phương',
+        stem: `Trong hệ tinh thể sáu phương, tại sao người ta thường dùng bộ 4 chỉ số Miller–Bravais (hkil) thay cho bộ 3 chỉ số, và mối liên hệ bắt buộc giữa chúng là gì?`,
+        options: {
+          A: `Để phản ánh tính đối xứng 6 phương của mặt đáy lục giác; với i = -(h + k).`,
+          B: `Để tính được khối lượng riêng của tinh thể; với i = h + k + l.`,
+          C: `Vì hệ sáu phương có 4 trục vuông góc từng đôi một; với i = -(h - l).`,
+          D: `Vì hệ sáu phương luôn có số nguyên tử gấp 4 lần hệ lập phương; với l = -(h + k).`
+        },
+        correct: 'A',
+        correctReason: `Trong hệ 3 trục, các mặt thuộc cùng một họ đối xứng ở lục giác lại có bộ chỉ số (hkl) trông khác nhau. Khi dùng 4 trục Oa₁a₂a₃z (3 trục đồng phẳng mặt đáy hợp nhau góc 120°), tính đối xứng họ mặt thể hiện rõ ràng, và vì chỉ có 3 trục độc lập nên chỉ số thứ ba phụ thuộc bởi hệ thức i = -(h + k).`,
+        wrongReasons: {
+          B: `Chỉ số Miller–Bravais dùng để biểu diễn hình học mặt/phương tinh thể, không phải công thức tính khối lượng riêng; và công thức i = h + k + l là sai.`,
+          C: `Ba trục đáy a₁, a₂, a₃ đồng phẳng và hợp với nhau góc 120°, không vuông góc từng đôi một (chỉ trục Oz vuông góc mặt đáy).`,
+          D: `Chỉ số thứ tư l biểu diễn đoạn chắn trên trục Oz nên độc lập với h và k; không có hệ thức l = -(h + k).`
+        }
+      },
+      {
+        id: 18,
+        level: 'th',
+        levelLabel: 'Thông hiểu',
+        topic: '1.4 Tính dẻo & Hệ trượt',
+        stem: `Tại sao ở nhiệt độ thường, các kim loại mạng lập phương tâm mặt A1 (như Cu, Al) thường dễ biến dạng dẻo hơn so với các kim loại mạng lục giác xếp chặt A3 (như Zn, Mg)?`,
+        options: {
+          A: `Vì mạng A1 có hằng số mạng nhỏ hơn nhiều so với mạng A3.`,
+          B: `Vì mạng A1 có tới 12 hệ trượt xếp chặt phân bố đều theo nhiều hướng không gian (4 mặt {111} × 3 phương &lt;110&gt;), còn mạng A3 thường chỉ có 3 hệ trượt dễ trên mặt đáy (0001).`,
+          C: `Vì mạng A1 không chứa bất kỳ sai lệch lệch nào cản trở sự trượt.`,
+          D: `Vì mật độ xếp của mạng A1 lớn hơn mật độ xếp của mạng A3.`
+        },
+        correct: 'B',
+        correctReason: `Sự biến dạng dẻo xảy ra qua sự trượt trên các mặt và phương có mật độ nguyên tử dày đặc nhất. Mạng A1 có 4 họ mặt {111} giao nhau theo nhiều hướng, mỗi mặt có 3 phương &lt;110&gt; tạo thành 12 hệ trượt thuận lợi nên dễ trượt dưới tác dụng ngoại lực theo mọi phương. Ngược lại, mạng A3 thường chỉ có 1 mặt đáy {0001} xếp dày đặc nhất (tương ứng 3 hệ trượt) nên kém dẻo hơn nhiều.`,
+        wrongReasons: {
+          A: `Tính dẻo phụ thuộc số lượng hệ trượt và bản chất liên kết chứ không phải do hằng số mạng nhỏ hơn.`,
+          C: `Thực tế chính sự chuyển động của lệch (sai lệch đường) giúp kim loại trượt dễ dàng ở ứng suất thấp; mạng A1 vẫn có đầy đủ lệch.`,
+          D: `Cả A1 và A3 đều có mật độ xếp lý thuyết bằng nhau là 74%, không phải A1 lớn hơn A3.`
+        }
+      },
+      {
+        id: 19,
+        level: 'th',
+        levelLabel: 'Thông hiểu',
+        topic: '1.4 Lỗ hổng trong mạng tinh thể',
+        stem: `Trong ô cơ sở mạng lập phương tâm mặt A1 (như mạng của γ-Fe), đặc điểm về số lượng và kích thước các lỗ hổng bên trong ô cơ sở là gì?`,
+        options: {
+          A: `Có 4 lỗ hổng tám mặt (kích thước 0,82R) và 8 lỗ hổng bốn mặt (kích thước 0,45R), trong đó lỗ hổng tám mặt lớn hơn lỗ hổng bốn mặt.`,
+          B: `Có 8 lỗ hổng tám mặt và 4 lỗ hổng bốn mặt, trong đó lỗ hổng bốn mặt lớn hơn nhiều.`,
+          C: `Mạng A1 có mật độ xếp 74% nên hoàn toàn đặc khít, không tồn tại lỗ hổng nào.`,
+          D: `Chỉ có duy nhất 1 lỗ hổng ở tâm ô cơ sở có kích thước bằng 2R.`
+        },
+        correct: 'A',
+        correctReason: `Theo mục 1.4.1 (Hình 1.20), trong 1 ô cơ sở mạng A1 có 4 lỗ hổng tám mặt với đường kính lớn nhất chứa vừa quả cầu kích thước 0,82R (tức bán kính lỗ hổng r = 0,414R) và 8 lỗ hổng bốn mặt với kích thước 0,45R (bán kính 0,225R). Như vậy lỗ hổng tám mặt rộng hơn gần gấp đôi lỗ hổng bốn mặt.`,
+        wrongReasons: {
+          B: `Đảo ngược số lượng và kích thước giữa hai loại lỗ hổng: số lỗ hổng bốn mặt gấp đôi số lỗ hổng tám mặt (8 so với 4) nhưng kích thước lại nhỏ hơn.`,
+          C: `Ngay cả khi xếp chặt tối đa (74%), vẫn còn 26% thể tích là không gian trống giữa các quả cầu nguyên tử (tạo nên các lỗ hổng bốn mặt và tám mặt).`,
+          D: `Tâm của ô cơ sở A1 là một vị trí của lỗ hổng tám mặt (cộng với tâm 12 cạnh góp 12×1/4 = 3 → tổng 4 lỗ hổng tám mặt), và đường kính của nó là 0,82R chứ không thể lớn tới 2R.`
+        }
+      },
+      {
+        id: 20,
+        level: 'th',
+        levelLabel: 'Thông hiểu',
+        topic: '1.4 Biến đổi thù hình của sắt',
+        stem: `Khi nung nóng sắt nguyên chất vượt qua 911 °C, sắt chuyển từ mạng α-Fe (A2) sang γ-Fe (A1). Hệ quả vật lý nào xảy ra tại điểm chuyển biến thù hình này?`,
+        options: {
+          A: `Mạng tinh thể giãn nở tăng thể tích đột ngột vì A1 thưa hơn A2.`,
+          B: `Mật độ xếp tăng từ 68% (A2) lên 74% (A1) khiến thể tích riêng của khối kim loại co lại đột ngột.`,
+          C: `Số sắp xếp giảm từ 12 xuống 8 nên độ dẫn điện tăng gấp đôi.`,
+          D: `Nguyên tử Fe chuyển từ liên kết kim loại sang liên kết cộng hóa trị.`
+        },
+        correct: 'B',
+        correctReason: `Mạng A2 (α-Fe) có mật độ xếp 68% (K = 8), trong khi mạng A1 (γ-Fe) có mật độ xếp 74% (K = 12). Khi chuyển từ trạng thái xếp thưa hơn sang trạng thái xếp chặt hơn ở 911 °C, khối sắt bị co thể tích đột ngột (ứng suất chuyển biến pha — yếu tố cực kỳ quan trọng khi nhiệt luyện thép).`,
+        wrongReasons: {
+          A: `Ngược lại: A1 xếp chặt hơn A2 (74% > 68%) nên quá trình nung qua 911 °C gây co thể tích chứ không phải giãn nở.`,
+          C: `Số sắp xếp tăng từ 8 (ở α-Fe) lên 12 (ở γ-Fe), không phải giảm.`,
+          D: `Cả α-Fe và γ-Fe đều là tinh thể kim loại với liên kết kim loại.`
+        }
+      },
+      {
+        id: 21,
+        level: 'th',
+        levelLabel: 'Thông hiểu',
+        topic: '1.5 Biên giới hạt & Biên giới pha',
+        stem: `Phân biệt đúng giữa khái niệm "biên giới hạt" và "biên giới pha" trong vật liệu đa tinh thể?`,
+        options: {
+          A: `Biên giới hạt là ranh giới giữa các tinh thể của cùng một pha có định hướng mạng khác nhau; biên giới pha là ranh giới giữa các tinh thể khác loại (khác pha).`,
+          B: `Biên giới hạt chỉ có ở vật liệu phi kim, còn biên giới pha chỉ có ở kim loại.`,
+          C: `Biên giới hạt là vùng nguyên tử xếp trật tự hoàn hảo có năng lượng bề mặt bằng 0.`,
+          D: `Hai khái niệm này hoàn toàn đồng nhất, chỉ khác tên gọi theo nhiệt độ.`
+        },
+        correct: 'A',
+        correctReason: `Theo mục 1.5.3, biên giới hạt là ranh giới chuyển tiếp giữa các vùng tinh thể thuộc cùng một pha (cùng thành phần và kiểu mạng) nhưng định hướng tinh thể khác nhau. Trong khi đó, biên giới pha là mặt phân cách giữa những tinh thể khác loại (khác thành phần hoặc cấu trúc tinh thể, ví dụ giữa ferit và xementit trong thép).`,
+        wrongReasons: {
+          B: `Cả biên giới hạt và biên giới pha đều có thể tồn tại trong kim loại (như hợp kim hai pha), gốm ceramic đa pha hoặc polyme kết tinh.`,
+          C: `Biên giới hạt là vùng mà sự sắp xếp nguyên tử bị xô lệch, kém trật tự và có năng lượng bề mặt rất lớn (chính vì thế dễ bị ăn mòn/tẩm thực hóa học hơn bên trong hạt).`,
+          D: `Chúng khác nhau hoàn toàn về bản chất pha ở hai phía mặt phân cách.`
+        }
+      },
+      {
+        id: 22,
+        level: 'th',
+        levelLabel: 'Thông hiểu',
+        topic: '1.5 Biên giới hạt & Độ sạch',
+        stem: `Độ tinh khiết (độ sạch) của kim loại và kích thước hạt tinh thể ảnh hưởng như thế nào đến biên giới hạt và cơ tính?`,
+        options: {
+          A: `Kim loại càng tinh khiết thì biên giới hạt càng dày; hạt càng to thì độ bền càng cao.`,
+          B: `Kim loại càng tinh khiết thì biên giới hạt càng mỏng; hạt càng nhỏ mịn (nhiều biên giới hạt) thì càng cản trở chuyển động của lệch, làm tăng độ bền và độ dẻo dai.`,
+          C: `Tạp chất luôn tập trung ở tâm hạt nên không ảnh hưởng đến chiều dày biên giới hạt.`,
+          D: `Biên giới hạt giúp lệch trượt xuyên qua dễ hơn nên kim loại hạt mịn có độ bền rất thấp.`
+        },
+        correct: 'B',
+        correctReason: `Theo mục 1.5.3, kim loại càng tinh khiết thì lượng tạp chất thiên tích ở vùng chuyển tiếp càng ít nên biên giới hạt càng mỏng. Đồng thời, khi hạt tinh thể nhỏ mịn, tổng diện tích biên giới hạt tăng lên, đóng vai trò chướng ngại vật hiệu quả cản trở lệch chuyển động từ hạt này sang hạt khác (định luật Hall–Petch), nhờ đó vừa nâng cao độ bền vừa giữ được độ dẻo dai tốt.`,
+        wrongReasons: {
+          A: `Sai ở cả hai vế: độ sạch cao làm biên giới hạt mỏng hơn, và hạt càng nhỏ mịn mới cho độ bền cao hơn hạt thô.`,
+          C: `Do biên giới hạt có năng lượng tự do cao và vùng xếp lỏng lẻo hơn nên các nguyên tử tạp chất thường có xu hướng tập trung (thiên tích) về biên giới hạt.`,
+          D: `Do mạng tinh thể đổi hướng đột ngột qua biên giới hạt nên lệch rất khó vượt qua biên giới hạt chứ không trượt dễ hơn.`
+        }
+      },
+      {
+        id: 23,
+        level: 'th',
+        levelLabel: 'Thông hiểu',
+        topic: '1.5 Vai trò của lệch trong hóa bền',
+        stem: `Trong kỹ thuật vật liệu, tại sao cả hai hướng đối nghịch — "giảm mật độ lệch về gần bằng 0" (trong sợi đơn tinh thể whisker) và "tăng mật độ lệch thật cao" (qua biến dạng dẻo nguội) — đều làm tăng mạnh độ bền của kim loại?`,
+        options: {
+          A: `Vì ở mật độ lệch rất thấp gần như không có lệch để khởi phát trượt (đạt gần bền lý thuyết), còn ở mật độ lệch rất cao thì các lệch cắt nhau và khóa chặt chuyển động của nhau.`,
+          B: `Vì cả hai cách đều làm kim loại biến đổi từ mạng A1 sang mạng A2.`,
+          C: `Vì tăng hoặc giảm mật độ lệch đều làm nóng chảy bề mặt tinh thể tạo lớp màng bảo vệ.`,
+          D: `Vì lệch làm tăng khối lượng nguyên tử nên chịu lực tốt hơn.`
+        },
+        correct: 'A',
+        correctReason: `Độ bền phụ thuộc khả năng chống lại sự trượt của lệch: (1) Nếu giảm mật độ lệch về ~0 (như sợi râu/whisker dùng làm cốt compozit), không có sẵn lệch để trượt nên phải phá vỡ đồng thời toàn bộ liên kết trên mặt phẳng, độ bền tiến sát giới hạn lý thuyết. (2) Trong kim loại thông thường luôn có nhiều lệch, việc tăng mạnh mật độ lệch (biến dạng nguội) khiến chúng cắt nhau, tạo bậc lệch và các búi lệch mật độ cao cản trở lẫn nhau không thể trượt tiếp (hóa bền biến dạng).`,
+        wrongReasons: {
+          B: `Thay đổi mật độ lệch không làm biến đổi kiểu mạng tinh thể cơ bản của kim loại.`,
+          C: `Không có hiện tượng nóng chảy bề mặt trong các cơ chế hóa bền bằng lệch ở nhiệt độ thường.`,
+          D: `Khối lượng nguyên tử là hằng số của nguyên tố, không thay đổi theo mật độ sai lệch mạng.`
+        }
+      },
+      {
+        id: 24,
+        level: 'th',
+        levelLabel: 'Thông hiểu',
+        topic: '1.3 Ký hiệu tinh thể học',
+        stem: `Trong ký hiệu tinh thể học, cặp ký hiệu {110} và &lt;111&gt; lần lượt biểu thị đối tượng nào?`,
+        options: {
+          A: `{110} là một mặt tinh thể duy nhất; &lt;111&gt; là một phương tinh thể duy nhất.`,
+          B: `{110} là họ các mặt tinh thể tương đương về mặt đối xứng; &lt;111&gt; là họ các phương tinh thể tương đương về mặt đối xứng.`,
+          C: `{110} là tọa độ một nguyên tử nút mạng; &lt;111&gt; là tọa độ một lỗ hổng tám mặt.`,
+          D: `{110} chỉ kích thước ô cơ sở; &lt;111&gt; chỉ góc hợp bởi các hằng số mạng.`
+        },
+        correct: 'B',
+        correctReason: `Theo quy ước ký hiệu chuẩn: ngoặc vuông [uvw] là một phương cụ thể, ngoặc nhọn &lt;uvw&gt; là họ các phương tương đương đối xứng; ngoặc tròn (hkl) là một mặt phẳng cụ thể (hoặc các mặt song song), còn ngoặc nhọn kép {hkl} là họ các mặt phẳng tương đương đối xứng trong tinh thể.`,
+        wrongReasons: {
+          A: `Một mặt duy nhất được ký hiệu bằng ngoặc tròn (110) và một phương duy nhất bằng ngoặc vuông [111].`,
+          C: `Tọa độ điểm (nút mạng hoặc lỗ hổng) thường viết dạng u, v, w không dùng ngoặc { } hay < >.`,
+          D: `Kích thước ô cơ sở ký hiệu bằng a, b, c và góc bằng α, β, γ.`
+        }
+      },
+
+      // ==================== 6 CÂU VẬN DỤNG (25 - 30) ====================
+      {
+        id: 25,
+        level: 'vd',
+        levelLabel: 'Vận dụng',
+        topic: '1.3 Xác định chỉ số mặt Miller',
+        diagram: 'miller25',
+        stem: `Một mặt phẳng tinh thể trong ô cơ sở lập phương cắt trục Ox tại tọa độ 1a, song song với trục Oy và cắt trục Oz tại tọa độ 1/2 c. Chỉ số Miller của mặt phẳng này là bao nhiêu?`,
+        options: {
+          A: `(102).`,
+          B: `(201).`,
+          C: `(1∞2).`,
+          D: `(112).`
+        },
+        correct: 'A',
+        correctReason: `Áp dụng 3 bước xác định chỉ số Miller: (1) Đoạn chắn trên 3 trục (Ox, Oy, Oz) lần lượt là (1, ∞, 1/2); (2) Lấy nghịch đảo đoạn chắn ta được: 1/1 = 1; 1/∞ = 0; 1/(1/2) = 2; (3) Ba giá trị (1, 0, 2) đã là các số nguyên tối giản nên chỉ số Miller là (102).`,
+        wrongReasons: {
+          B: `(201) là kết quả của mặt phẳng cắt Ox tại 1/2 a, song song Oy và cắt Oz tại 1c (nhầm lẫn giữa Ox và Oz hoặc không lấy nghịch đảo đúng vị trí).`,
+          C: `Không được để ký hiệu ∞ trong chỉ số Miller vì phải thực hiện bước lấy nghịch đảo 1/∞ = 0.`,
+          D: `(112) tương ứng với mặt cắt Oy tại 1b chứ không song song với trục Oy.`
+        }
+      },
+      {
+        id: 26,
+        level: 'vd',
+        levelLabel: 'Vận dụng',
+        topic: '1.3 Chỉ số Miller–Bravais (hệ sáu phương)',
+        stem: `Trong hệ tinh thể sáu phương, một mặt tinh thể có các chỉ số trên hai trục đáy và trục thẳng đứng là h = 2, k = -1, l = 1. Khi viết đầy đủ theo bộ 4 chỉ số Miller–Bravais (hkil), ký hiệu chính xác của mặt phẳng này là gì?`,
+        options: {
+          A: `(2 1̄ 1̄ 1).`,
+          B: `(2 1̄ 1 1).`,
+          C: `(2 1̄ 3̄ 1).`,
+          D: `(2 1 1̄ 1).`
+        },
+        correct: 'A',
+        correctReason: `Áp dụng công thức liên hệ chỉ số thứ ba trong hệ sáu phương: i = -(h + k). Thay h = 2 và k = -1 vào ta có i = -(2 + (-1)) = -1 (viết là 1̄). Do k = -1 (viết là 1̄) và l = 1, bộ 4 chỉ số đầy đủ là (2 1̄ 1̄ 1).`,
+        wrongReasons: {
+          B: `Tính sai dấu của i: nếu viết i = +1 thì tổng h + k + i = 2 - 1 + 1 = 2 ≠ 0, vi phạm điều kiện bắt buộc h + k + i = 0.`,
+          C: `Tính nhầm i = -(|h| + |k|) = -(2 + 1) = -3 thay vì dùng giá trị đại số k = -1.`,
+          D: `Làm mất dấu âm của k = -1 thành +1.`
+        }
+      },
+      {
+        id: 27,
+        level: 'vd',
+        levelLabel: 'Vận dụng',
+        topic: '1.4 Tính hằng số mạng A1',
+        stem: `Đồng (Cu) kết tinh theo mạng lập phương tâm mặt (A1) có bán kính nguyên tử R = 0,128 nm. Hằng số mạng a của ô cơ sở đồng xấp xỉ bằng bao nhiêu?`,
+        options: {
+          A: `0,256 nm.`,
+          B: `0,296 nm.`,
+          C: `0,362 nm.`,
+          D: `0,512 nm.`
+        },
+        correct: 'C',
+        correctReason: `Trong mạng lập phương tâm mặt A1, các nguyên tử tiếp xúc sít nhau theo đường chéo của mặt đáy (phương &lt;110&gt;), do đó độ dài đường chéo mặt a√2 = 4R ⇒ a = 4R / √2 = 2√2·R. Thay R = 0,128 nm: a = 4 × 0,128 / 1,4142 ≈ 0,362 nm.`,
+        wrongReasons: {
+          A: `0,256 nm = 2R, đây là công thức của mạng lập phương đơn giản (nguyên tử tiếp xúc theo cạnh a), không phải mạng A1.`,
+          B: `0,296 nm ≈ 4R / √3, đây là công thức tính nhầm theo mạng lập phương tâm khối A2.`,
+          D: `0,512 nm = 4R, quên chia cho √2 khi tính cạnh ô cơ sở từ đường chéo mặt.`
+        }
+      },
+      {
+        id: 28,
+        level: 'vd',
+        levelLabel: 'Vận dụng',
+        topic: '1.4 Tính bán kính nguyên tử mạng A2',
+        stem: `Sắt α (α-Fe) ở nhiệt độ phòng có mạng lập phương tâm khối (A2) với hằng số mạng đo được là a = 0,2866 nm. Bán kính nguyên tử R của sắt trong mạng α-Fe xấp xỉ bằng bao nhiêu?`,
+        options: {
+          A: `0,101 nm.`,
+          B: `0,124 nm.`,
+          C: `0,143 nm.`,
+          D: `0,165 nm.`
+        },
+        correct: 'B',
+        correctReason: `Trong mạng lập phương tâm khối A2, các nguyên tử xếp sít nhau dọc theo đường chéo khối &lt;111&gt; nên a√3 = 4R ⇒ R = a√3 / 4. Thay a = 0,2866 nm: R = (0,2866 × 1,732) / 4 ≈ 0,1241 nm.`,
+        wrongReasons: {
+          A: `0,101 nm ≈ a√2 / 4, tính nhầm theo công thức đường chéo mặt của mạng A1.`,
+          C: `0,143 nm = a / 2, tính nhầm theo mạng lập phương đơn giản.`,
+          D: `0,165 nm = a / √3, quên hệ số 4 hoặc chia nhầm 2 lần khi suy ra bán kính từ đường chéo khối.`
+        }
+      },
+      {
+        id: 29,
+        level: 'vd',
+        levelLabel: 'Vận dụng',
+        topic: '1.4 Lỗ hổng & Hòa tan xen kẽ',
+        stem: `Nguyên tử cacbon có bán kính R_C ≈ 0,077 nm, còn nguyên tử sắt có bán kính R_Fe ≈ 0,126 nm. Biết lỗ hổng tám mặt trong mạng γ-Fe (A1) có kích thước đường kính 0,82·R_Fe (bán kính 0,414·R_Fe) và trong α-Fe (A2) có bán kính khoảng 0,155·R_Fe. Kết luận định lượng nào dưới đây giải thích đúng khả năng hòa tan cacbon vào sắt?`,
+        options: {
+          A: `α-Fe hòa tan cacbon nhiều hơn γ-Fe vì mạng A2 thưa hơn (68% < 74%) nên mọi lỗ hổng của A2 đều lớn hơn A1.`,
+          B: `Bán kính lỗ hổng tám mặt của γ-Fe (~0,052 nm) lớn hơn nhiều so với của α-Fe (~0,020 nm), do đó γ-Fe hòa tan được lượng cacbon lớn hơn rất nhiều (tới ~2,14% C so với ~0,02% C).`,
+          C: `Vì R_C nhỏ hơn bán kính lỗ hổng của cả hai mạng nên C hòa tan vô hạn vào cả α-Fe và γ-Fe.`,
+          D: `Nguyên tử cacbon hòa tan vào sắt chủ yếu bằng cách thay thế trực tiếp vị trí nút mạng Fe chứ không chui vào lỗ hổng.`
+        },
+        correct: 'B',
+        correctReason: `Tính trực tiếp: lỗ hổng tám mặt của γ-Fe có r_A1 ≈ 0,414 × 0,126 ≈ 0,052 nm (gần bằng 0,077 nm nên chỉ gây xô lệch mạng vừa phải, cho phép hòa tan tối đa 2,14% C tại 1147 °C). Trong khi đó lỗ hổng tám mặt của α-Fe rất hẹp (r_A2 ≈ 0,155 × 0,126 ≈ 0,020 nm), nhỏ hơn gần 4 lần so với R_C nên gây biến dạng mạng quá lớn, khiến α-Fe hầu như không hòa tan được C (~0,006–0,02%).`,
+        wrongReasons: {
+          A: `Đây là ngộ nhận rất phổ biến: tuy mạng A2 có tổng thể tích rỗng lớn hơn (32% > 26%), nhưng phần trống đó bị chia vụn thành rất nhiều lỗ hổng kích thước nhỏ hơn lỗ hổng tám mặt của mạng A1.`,
+          C: `R_C = 0,077 nm thực tế lớn hơn bán kính lỗ hổng của cả α-Fe (0,020 nm) và γ-Fe (0,052 nm), nên không thể hòa tan vô hạn.`,
+          D: `Vì R_C / R_Fe ≈ 0,61 (nhỏ hơn nhiều so với điều kiện thay thế gần bằng nhau), nguyên tử C tạo dung dịch rắn xen kẽ vào các lỗ hổng chứ không thay thế.`
+        }
+      },
+      {
+        id: 30,
+        level: 'vd',
+        levelLabel: 'Vận dụng',
+        topic: '1.5 Mô hình lệch hỗn hợp',
+        diagram: 'dislocation',
+        stem: `Xét một đường lệch hỗn hợp AB nằm trong mặt phẳng trượt (như mô hình trong giáo trình: điểm A là vị trí bắt đầu của đoạn lệch xoắn, điểm B là vị trí bắt đầu của đoạn lệch biên). Khi đi dọc theo đường lệch từ A đến B, đại lượng nào không đổi và góc hợp giữa vectơ Burgers b⃗ với tiếp tuyến trục lệch thay đổi như thế nào?`,
+        options: {
+          A: `Vectơ Burgers b⃗ có độ lớn và phương không đổi trên suốt đường lệch; góc giữa b⃗ và tiếp tuyến trục lệch biến thiên liên tục từ 0° (tại A) đến 90° (tại B).`,
+          B: `Góc giữa b⃗ và trục lệch luôn cố định bằng 45°, còn độ lớn của b⃗ tăng dần từ A đến B.`,
+          C: `Vectơ Burgers b⃗ đổi chiều từ song song sang ngược chiều, góc giảm từ 180° về 0°.`,
+          D: `Tại A góc bằng 90° (lệch xoắn) và tại B góc bằng 0° (lệch biên).`
+        },
+        correct: 'A',
+        correctReason: `Một đường lệch bất kỳ trong tinh thể có vectơ Burgers b⃗ là bất biến (không đổi cả phương, chiều và độ lớn tại mọi điểm dọc theo đường lệch). Tại A (đặc trưng lệch xoắn), tiếp tuyến trục lệch song song với b⃗ nên góc bằng 0°; dọc đường cong hỗn hợp góc tăng dần; và tới B (đặc trưng lệch biên), tiếp tuyến trục lệch vuông góc với b⃗ nên góc bằng 90°.`,
+        wrongReasons: {
+          B: `Vectơ Burgers là đại lượng bất biến đặc trưng cho độ trượt của cả vùng lệch, không thay đổi độ lớn dọc theo đường lệch; và góc biến thiên từ 0° đến 90° chứ không cố định 45°.`,
+          C: `Vectơ Burgers không đổi hướng dọc theo một đường lệch duy nhất.`,
+          D: `Đảo ngược định nghĩa góc của hai loại lệch: lệch xoắn ứng với góc 0° (song song), còn lệch biên ứng với góc 90° (vuông góc).`
+        }
+      }
+    ];
+
+    const state = {
+      mode: 'practice',      // 'practice' | 'exam'
+      viewMode: 'single',    // 'single' | 'list'
+      filter: 'all',         // 'all' | 'nb' | 'th' | 'vd' | 'unanswered' | 'wrong'
+      currentQIndex: 0,      // index inside QUESTIONS (0..29)
+      answers: {},           // { [id]: 'A'|'B'|'C'|'D' }
+      submitted: false,      // true when exam submitted
+      revealed: {},          // { [id]: true } for practice/review
+      elapsedSeconds: 0,
+      refOpen: false
+    };
+
+    let timerHandle = null;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function startTimer() {
+      if (timerHandle) clearInterval(timerHandle);
+      timerHandle = setInterval(() => {
+        if (state.mode === 'exam' && state.submitted) return;
+        const answeredCount = Object.keys(state.answers).length;
+        if (answeredCount < QUESTIONS.length) {
+          state.elapsedSeconds += 1;
+          const timerEl = document.getElementById('stat-timer');
+          if (timerEl) timerEl.textContent = formatTime(state.elapsedSeconds);
+        }
+      }, 1000);
+    }
+
+    function isQuestionGraded(qId) {
+      if (state.mode === 'practice') {
+        return Boolean(state.answers[qId]);
+      }
+      return state.submitted;
+    }
+
+    function isQuestionRevealed(qId) {
+      if (state.mode === 'practice') {
+        return Boolean(state.answers[qId] || state.revealed[qId]);
+      }
+      return state.submitted;
+    }
+
+    function getFilteredQuestions() {
+      return QUESTIONS.filter((q) => {
+        if (state.filter === 'all') return true;
+        if (state.filter === 'nb' || state.filter === 'th' || state.filter === 'vd') {
+          return q.level === state.filter;
+        }
+        if (state.filter === 'unanswered') {
+          return !state.answers[q.id];
+        }
+        if (state.filter === 'wrong') {
+          const ans = state.answers[q.id];
+          return Boolean(ans && isQuestionGraded(q.id) && ans !== q.correct);
+        }
+        return true;
+      });
+    }
+
+    function setMode(newMode) {
+      state.mode = newMode;
+      saveState();
+      renderAll();
+    }
+
+    function setViewMode(newView) {
+      state.viewMode = newView;
+      saveState();
+      renderAll();
+    }
+
+    function setFilter(newFilter) {
+      state.filter = newFilter;
+      const filtered = getFilteredQuestions();
+      if (filtered.length > 0) {
+        const currentQ = QUESTIONS[state.currentQIndex];
+        const stillExists = filtered.some((q) => q.id === currentQ.id);
+        if (!stillExists) {
+          state.currentQIndex = QUESTIONS.findIndex((q) => q.id === filtered[0].id);
+        }
+      }
+      saveState();
+      renderAll();
+    }
+
+    function jumpToQuestion(qId) {
+      const idx = QUESTIONS.findIndex((q) => q.id === qId);
+      if (idx === -1) return;
+      state.currentQIndex = idx;
+
+      // Ensure the question is visible under current filter
+      const filtered = getFilteredQuestions();
+      if (!filtered.some((q) => q.id === qId)) {
+        state.filter = 'all';
+      }
+      saveState();
+      renderAll();
+
+      if (state.viewMode === 'list') {
+        const card = document.getElementById(`q-card-${qId}`);
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function selectOption(qId, optKey) {
+      if (state.mode === 'exam' && state.submitted) return;
+      if (state.mode === 'practice' && state.answers[qId]) return; // already answered in practice; user can use reset or toggle
+
+      state.answers[qId] = optKey;
+      if (state.mode === 'practice') {
+        state.revealed[qId] = true;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function redoSingleQuestion(qId) {
+      if (state.mode === 'exam' && state.submitted) return;
+      delete state.answers[qId];
+      delete state.revealed[qId];
+      saveState();
+      renderAll();
+    }
+
+    function toggleHintExplanation(qId) {
+      state.revealed[qId] = !state.revealed[qId];
+      saveState();
+      renderAll();
+    }
+
+    function submitExam() {
+      state.submitted = true;
+      QUESTIONS.forEach((q) => {
+        state.revealed[q.id] = true;
+      });
+      saveState();
+      renderAll();
+      const summary = document.getElementById('summary-panel');
+      if (summary) summary.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function toggleRefDrawer() {
+      state.refOpen = !state.refOpen;
+      const drawer = document.getElementById('ref-drawer');
+      const btn = document.getElementById('btn-toggle-ref');
+      if (drawer) drawer.classList.toggle('open', state.refOpen);
+      if (btn) btn.textContent = state.refOpen ? 'Ẩn bảng tra công thức' : 'Bảng tra công thức';
+    }
+
+    function handleReset(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.classList.add('btn-danger-armed');
+        btn.textContent = 'Bấm lần nữa để xóa bài làm';
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.classList.remove('btn-danger-armed');
+            btn.textContent = 'Làm lại từ đầu';
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.classList.remove('btn-danger-armed');
+      btn.textContent = 'Làm lại từ đầu';
+
+      state.answers = {};
+      state.submitted = false;
+      state.revealed = {};
+      state.elapsedSeconds = 0;
+      state.currentQIndex = 0;
+      state.filter = 'all';
+      saveState();
+      renderAll();
+    }
+
+    function exportSummary() {
+      let correctCount = 0;
+      let lines = [
+        'BÁO CÁO KẾT QUẢ TRẮC NGHIỆM VẬT LIỆU HỌC — CHƯƠNG 1: CẤU TRÚC TINH THỂ',
+        `Thời gian làm bài: ${formatTime(state.elapsedSeconds)}`,
+        '======================================================================',
+        ''
+      ];
+      QUESTIONS.forEach((q) => {
+        const userAns = state.answers[q.id] || 'Chưa chọn';
+        const isCorrect = userAns === q.correct;
+        if (isCorrect) correctCount += 1;
+        const status = userAns === 'Chưa chọn' ? 'BỎ TRỐNG' : (isCorrect ? 'ĐÚNG' : 'SAI');
+        lines.push(`Câu ${q.id} [${q.levelLabel} - ${q.topic}]: Bạn chọn ${userAns} | Đáp án đúng: ${q.correct} -> ${status}`);
+        lines.push(`  Giải thích: ${q.correctReason.replace(/&lt;/g, '<').replace(/&gt;/g, '>')}`);
+        lines.push('');
+      });
+      const score10 = ((correctCount / QUESTIONS.length) * 10).toFixed(2);
+      lines.splice(2, 0, `Tổng điểm: ${correctCount}/${QUESTIONS.length} câu đúng (${score10}/10 điểm)`);
+      const content = lines.join('\n');
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: 'ket-qua-vat-lieu-hoc-chuong-1.txt'
+        });
+      } else {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'ket-qua-vat-lieu-hoc-chuong-1.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function navigateRelative(delta) {
+      const filtered = getFilteredQuestions();
+      if (filtered.length === 0) return;
+      const currentQ = QUESTIONS[state.currentQIndex];
+      const pos = filtered.findIndex((q) => q.id === currentQ.id);
+      const nextPos = pos === -1 ? 0 : Math.max(0, Math.min(filtered.length - 1, pos + delta));
+      state.currentQIndex = QUESTIONS.findIndex((q) => q.id === filtered[nextPos].id);
+      saveState();
+      renderAll();
+    }
+
+    function renderQuestionCard(q, filteredList) {
+      const userAns = state.answers[q.id];
+      const graded = isQuestionGraded(q.id);
+      const revealed = isQuestionRevealed(q.id);
+      const isCorrect = Boolean(userAns && userAns === q.correct);
+      const isWrong = Boolean(userAns && userAns !== q.correct);
+
+      const levelClass = q.level === 'nb' ? 'level-nb' : (q.level === 'th' ? 'level-th' : 'level-vd');
+
+      let statusHtml = `<span class="q-status-pill pending">Chưa trả lời</span>`;
+      if (userAns && !graded) {
+        statusHtml = `<span class="q-status-pill pending">Đã chọn: ${userAns}</span>`;
+      } else if (graded && !userAns) {
+        statusHtml = `<span class="q-status-pill wrong">Chưa chọn (0đ)</span>`;
+      } else if (graded && isCorrect) {
+        statusHtml = `<span class="q-status-pill correct">Chính xác</span>`;
+      } else if (graded && isWrong) {
+        statusHtml = `<span class="q-status-pill wrong">Chưa đúng</span>`;
+      }
+
+      const keys = ['A', 'B', 'C', 'D'];
+      const optionsHtml = keys.map((k) => {
+        const classes = ['option-btn'];
+        let markText = '';
+        const locked = (state.mode === 'exam' && state.submitted) || (state.mode === 'practice' && Boolean(userAns));
+
+        if (!graded) {
+          if (userAns === k) {
+            classes.push('selected');
+            markText = 'Đã chọn';
+          }
+        } else {
+          if (k === q.correct) {
+            classes.push('is-correct');
+            markText = userAns === k ? 'Bạn chọn · Đúng' : 'Đáp án đúng';
+          } else if (userAns === k) {
+            classes.push('is-wrong');
+            markText = 'Bạn chọn · Sai';
+          }
+        }
+
+        return `
+          <button type="button"
+                  class="${classes.join(' ')}"
+                  ${locked ? 'disabled' : ''}
+                  onclick="selectOption(${q.id}, '${k}')">
+            <span class="option-key">${k}</span>
+            <span class="option-text">${q.options[k]}</span>
+            <span class="option-mark">${markText}</span>
+          </button>
+        `;
+      }).join('');
+
+      let explanationHtml = '';
+      if (revealed) {
+        const wrongKeys = keys.filter((k) => k !== q.correct);
+        const wrongItemsHtml = wrongKeys.map((wk) => `
+          <div class="exp-wrong-item">
+            <strong>Phương án ${wk} (Sai):</strong> ${q.wrongReasons[wk]}
+          </div>
+        `).join('');
+
+        let verdictClass = 'info';
+        let verdictText = `Đáp án đúng là ${q.correct}`;
+        if (graded && userAns === q.correct) {
+          verdictClass = 'right';
+          verdictText = `Chính xác! Bạn đã chọn đúng phương án ${q.correct}`;
+        } else if (graded && userAns && userAns !== q.correct) {
+          verdictClass = 'wrong';
+          verdictText = `Bạn chọn ${userAns} — Đáp án đúng là ${q.correct}`;
+        } else if (graded && !userAns) {
+          verdictClass = 'wrong';
+          verdictText = `Bạn chưa chọn đáp án — Đáp án đúng là ${q.correct}`;
+        }
+
+        explanationHtml = `
+          <div class="explanation-box">
+            <div class="exp-verdict">
+              <h3 class="exp-title ${verdictClass}">${verdictText}</h3>
+              ${state.mode === 'practice' && userAns ? `<button type="button" class="btn btn-sm" onclick="redoSingleQuestion(${q.id})">Làm lại câu này</button>` : ''}
+            </div>
+            <div class="exp-correct-block">
+              <span class="exp-block-label">Vì sao phương án ${q.correct} là ĐÚNG</span>
+              <p>${q.correctReason}</p>
+            </div>
+            <div class="exp-wrong-list">
+              <p class="exp-wrong-header">Phân tích vì sao từng phương án còn lại là SAI</p>
+              ${wrongItemsHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      let footerNavHtml = '';
+      if (state.viewMode === 'single') {
+        const pos = filteredList.findIndex((item) => item.id === q.id);
+        const isFirst = pos <= 0;
+        const isLast = pos === -1 || pos >= filteredList.length - 1;
+        footerNavHtml = `
+          <div class="q-footer">
+            <button type="button" class="btn btn-sm" ${isFirst ? 'disabled' : ''} onclick="navigateRelative(-1)">← Câu trước</button>
+            <div class="header-actions">
+              ${state.mode === 'practice' && !userAns ? `<button type="button" class="btn btn-sm" onclick="toggleHintExplanation(${q.id})">${state.revealed[q.id] ? 'Ẩn lời giải' : 'Xem giải thích'}</button>` : ''}
+              <button type="button" class="btn btn-primary btn-sm" ${isLast ? 'disabled' : ''} onclick="navigateRelative(1)">Câu tiếp theo →</button>
+            </div>
+          </div>
+        `;
+      } else if (state.mode === 'practice' && !userAns) {
+        footerNavHtml = `
+          <div class="q-footer">
+            <span class="topic-tag">Chọn một phương án để chấm điểm ngay</span>
+            <button type="button" class="btn btn-sm" onclick="toggleHintExplanation(${q.id})">${state.revealed[q.id] ? 'Ẩn lời giải' : 'Xem giải thích'}</button>
+          </div>
+        `;
+      }
+
+      return `
+        <article class="q-card" id="q-card-${q.id}">
+          <div class="q-header">
+            <div class="q-badges">
+              <span class="q-num">Câu ${String(q.id).padStart(2, '0')} / 30</span>
+              <span class="level-badge ${levelClass}">${q.levelLabel}</span>
+              <span class="topic-tag">${q.topic}</span>
+            </div>
+            ${statusHtml}
+          </div>
+          <p class="q-stem">${q.stem}</p>
+          ${q.diagram ? getSvgDiagram(q.diagram) : ''}
+          <div class="options-list" role="radiogroup" aria-label="Các phương án câu ${q.id}">
+            ${optionsHtml}
+          </div>
+          ${explanationHtml}
+          ${footerNavHtml}
+        </article>
+      `;
+    }
+
+    function renderMetricsAndMatrix() {
+      let totalCorrect = 0;
+      let totalGraded = 0;
+      let nbCorrect = 0, nbAnswered = 0;
+      let thCorrect = 0, thAnswered = 0;
+      let vdCorrect = 0, vdAnswered = 0;
+
+      QUESTIONS.forEach((q) => {
+        const ans = state.answers[q.id];
+        const graded = isQuestionGraded(q.id);
+        if (graded) totalGraded += 1;
+
+        if (q.level === 'nb') {
+          if (ans) nbAnswered += 1;
+          if (graded && ans === q.correct) nbCorrect += 1;
+        } else if (q.level === 'th') {
+          if (ans) thAnswered += 1;
+          if (graded && ans === q.correct) thCorrect += 1;
+        } else if (q.level === 'vd') {
+          if (ans) vdAnswered += 1;
+          if (graded && ans === q.correct) vdCorrect += 1;
+        }
+
+        if (graded && ans === q.correct) totalCorrect += 1;
+      });
+
+      const score10 = ((totalCorrect / QUESTIONS.length) * 10).toFixed(1).replace('.', ',');
+      const totalAnswered = Object.keys(state.answers).length;
+
+      const elScore = document.getElementById('stat-score');
+      const elSummary = document.getElementById('stat-correct-summary');
+      const elBarTotal = document.getElementById('bar-total');
+      if (elScore) elScore.textContent = `${score10} / 10`;
+      if (elSummary) {
+        if (state.mode === 'exam' && !state.submitted) {
+          elSummary.textContent = `Đã chọn ${totalAnswered} / 30 câu · Bấm Nộp bài để chấm`;
+        } else {
+          elSummary.textContent = `${totalCorrect} / 30 câu đúng · Đã làm ${totalAnswered}/30`;
+        }
+      }
+      if (elBarTotal) elBarTotal.style.width = `${(totalCorrect / QUESTIONS.length) * 100}%`;
+
+      const elNb = document.getElementById('stat-nb');
+      const elNbSub = document.getElementById('stat-nb-sub');
+      const elBarNb = document.getElementById('bar-nb');
+      if (elNb) elNb.textContent = `${nbCorrect} / 12`;
+      if (elNbSub) elNbSub.textContent = `Đã trả lời: ${nbAnswered}/12`;
+      if (elBarNb) elBarNb.style.width = `${(nbCorrect / 12) * 100}%`;
+
+      const elTh = document.getElementById('stat-th');
+      const elThSub = document.getElementById('stat-th-sub');
+      const elBarTh = document.getElementById('bar-th');
+      if (elTh) elTh.textContent = `${thCorrect} / 12`;
+      if (elThSub) elThSub.textContent = `Đã trả lời: ${thAnswered}/12`;
+      if (elBarTh) elBarTh.style.width = `${(thCorrect / 12) * 100}%`;
+
+      const elVd = document.getElementById('stat-vd');
+      const elBarVd = document.getElementById('bar-vd');
+      if (elVd) elVd.textContent = `${vdCorrect} / 6`;
+      if (elBarVd) elBarVd.style.width = `${(vdCorrect / 6) * 100}%`;
+
+      const timerEl = document.getElementById('stat-timer');
+      if (timerEl) timerEl.textContent = formatTime(state.elapsedSeconds);
+
+      // Update matrices
+      const groups = { nb: [], th: [], vd: [] };
+      const activeQ = QUESTIONS[state.currentQIndex];
+
+      QUESTIONS.forEach((q) => {
+        const ans = state.answers[q.id];
+        const graded = isQuestionGraded(q.id);
+        const cls = ['matrix-btn'];
+        if (activeQ && activeQ.id === q.id && state.viewMode === 'single') cls.push('current');
+        if (graded) {
+          if (ans === q.correct) cls.push('correct');
+          else if (ans || state.submitted) cls.push('wrong');
+        } else if (ans) {
+          cls.push('answered');
+        }
+        groups[q.level].push(
+          `<button type="button" class="${cls.join(' ')}" onclick="jumpToQuestion(${q.id})" aria-label="Câu ${q.id}">${String(q.id).padStart(2, '0')}</button>`
+        );
+      });
+
+      const mNb = document.getElementById('matrix-nb');
+      const mTh = document.getElementById('matrix-th');
+      const mVd = document.getElementById('matrix-vd');
+      if (mNb) mNb.innerHTML = groups.nb.join('');
+      if (mTh) mTh.innerHTML = groups.th.join('');
+      if (mVd) mVd.innerHTML = groups.vd.join('');
+
+      // Summary banner visibility
+      const summaryPanel = document.getElementById('summary-panel');
+      const summaryHeadline = document.getElementById('summary-headline');
+      const summaryTopics = document.getElementById('summary-topics-grid');
+      const showSummary = state.submitted || (state.mode === 'practice' && totalAnswered === QUESTIONS.length);
+
+      if (summaryPanel) {
+        summaryPanel.classList.toggle('visible', showSummary);
+      }
+      if (showSummary && summaryHeadline && summaryTopics) {
+        summaryHeadline.textContent = `Tổng kết: Đạt ${totalCorrect}/30 câu (${score10}/10 điểm) trong ${formatTime(state.elapsedSeconds)}`;
+        const buckets = [
+          { name: '1.1 Cấu tạo & Liên kết', match: '1.1' },
+          { name: '1.2 Trạng thái vật chất', match: '1.2' },
+          { name: '1.3 Mạng & Chỉ số Miller', match: '1.3' },
+          { name: '1.4 Mạng A1, A2, A3 & Lỗ hổng', match: '1.4' },
+          { name: '1.5 Sai lệch mạng tinh thể', match: '1.5' }
+        ];
+        summaryTopics.innerHTML = buckets.map((b) => {
+          const qs = QUESTIONS.filter((q) => q.topic.startsWith(b.match));
+          const ok = qs.filter((q) => state.answers[q.id] === q.correct).length;
+          return `
+            <div class="summary-box">
+              <span class="metric-label">${b.name}</span>
+              <span class="metric-value" style="font-size:1.3rem;">${ok} / ${qs.length}</span>
+              <span class="metric-sub">${ok === qs.length ? 'Nắm vững hoàn toàn' : 'Cần rà soát lại lý thuyết'}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderAll() {
+      // Sync mode & view buttons
+      const modePractice = document.getElementById('mode-practice');
+      const modeExam = document.getElementById('mode-exam');
+      if (modePractice) modePractice.classList.toggle('active', state.mode === 'practice');
+      if (modeExam) modeExam.classList.toggle('active', state.mode === 'exam');
+
+      const viewSingle = document.getElementById('view-single');
+      const viewList = document.getElementById('view-list');
+      if (viewSingle) viewSingle.classList.toggle('active', state.viewMode === 'single');
+      if (viewList) viewList.classList.toggle('active', state.viewMode === 'list');
+
+      const submitBtn = document.getElementById('btn-submit-exam');
+      const railSubmitBtn = document.getElementById('rail-submit-btn');
+      const submitDisabled = state.mode === 'practice' || state.submitted;
+      const submitLabel = state.submitted ? 'Đã chấm điểm toàn bài' : (state.mode === 'practice' ? 'Đang chấm tức thì' : 'Nộp bài & Chấm điểm');
+      if (submitBtn) {
+        submitBtn.disabled = submitDisabled;
+        submitBtn.textContent = submitLabel;
+      }
+      if (railSubmitBtn) {
+        railSubmitBtn.disabled = submitDisabled;
+        railSubmitBtn.textContent = submitLabel;
+      }
+
+      // Sync filter chips
+      document.querySelectorAll('.filter-chip').forEach((chip) => {
+        chip.classList.toggle('active', chip.dataset.filter === state.filter);
+      });
+
+      renderMetricsAndMatrix();
+
+      const container = document.getElementById('questions-container');
+      if (!container) return;
+
+      const filtered = getFilteredQuestions();
+      if (filtered.length === 0) {
+        const emptyMsg = state.filter === 'wrong'
+          ? 'Hiện chưa có câu trả lời sai nào trong bộ lọc này.'
+          : 'Bạn đã hoàn thành toàn bộ câu hỏi — không còn câu chưa làm.';
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3 class="rail-title">Không có câu hỏi phù hợp bộ lọc</h3>
+            <p>${emptyMsg}</p>
+            <button type="button" class="btn btn-primary btn-sm" onclick="setFilter('all')">Hiển thị tất cả 30 câu</button>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.viewMode === 'single') {
+        let activeQ = QUESTIONS[state.currentQIndex];
+        if (!filtered.some((q) => q.id === activeQ.id)) {
+          activeQ = filtered[0];
+          state.currentQIndex = QUESTIONS.findIndex((q) => q.id === activeQ.id);
+        }
+        container.innerHTML = renderQuestionCard(activeQ, filtered);
+      } else {
+        container.innerHTML = filtered.map((q) => renderQuestionCard(q, filtered)).join('');
+      }
+    }
+
+    function restoreState(saved) {
+      if (saved.mode === 'practice' || saved.mode === 'exam') state.mode = saved.mode;
+      if (saved.viewMode === 'single' || saved.viewMode === 'list') state.viewMode = saved.viewMode;
+      if (typeof saved.filter === 'string') state.filter = saved.filter;
+      if (typeof saved.currentQIndex === 'number' && saved.currentQIndex >= 0 && saved.currentQIndex < QUESTIONS.length) {
+        state.currentQIndex = saved.currentQIndex;
+      }
+      if (saved.answers && typeof saved.answers === 'object') state.answers = saved.answers;
+      if (typeof saved.submitted === 'boolean') state.submitted = saved.submitted;
+      if (saved.revealed && typeof saved.revealed === 'object') state.revealed = saved.revealed;
+      if (typeof saved.elapsedSeconds === 'number') state.elapsedSeconds = saved.elapsedSeconds;
+    }
+
+    async function saveState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState({
+            mode: state.mode,
+            viewMode: state.viewMode,
+            filter: state.filter,
+            currentQIndex: state.currentQIndex,
+            answers: state.answers,
+            submitted: state.submitted,
+            revealed: state.revealed,
+            elapsedSeconds: state.elapsedSeconds
+          });
+        }
+      } catch (e) {
+        // Safe fallback when previewed outside host
+      }
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            restoreState(saved);
+          }
+        }
+      } catch (e) {
+        // Ignore and use fresh default state
+      }
+      renderAll();
+      startTimer();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
