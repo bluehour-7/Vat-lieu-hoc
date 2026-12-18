@@ -876,6 +876,34 @@
       gap: var(--space-sm);
     }
 
+    [hidden] { display: none !important; }
+    .order-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
+    .seg-btn.armed, .btn.armed {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: var(--error-border);
+    }
+    .hist-summary { display: flex; flex-wrap: wrap; gap: var(--space-lg); color: var(--on-surface-variant); font-size: 0.9rem; }
+    .hist-summary strong { color: var(--on-surface); font-variant-numeric: tabular-nums; }
+    .hist-bar { height: 6px; min-width: 90px; background: var(--outline-variant); border-radius: var(--rounded-full); overflow: hidden; }
+    .hist-bar > i { display: block; height: 100%; background: var(--primary); }
+    .hist-empty { margin: 0; color: var(--on-surface-variant); }
+    .size-note { color: var(--warning); font-size: 0.8rem; }
+    /* Nhãn: chữ thường, không in hoa kiểu mono */
+    .course-meta,
+    .control-label,
+    .metric-label,
+    table.ref-table th,
+    .level-badge,
+    .exp-block-label,
+    .exp-wrong-header,
+    .matrix-section-label {
+      text-transform: none;
+      letter-spacing: 0.01em;
+      font-family: var(--font-body);
+      font-weight: 600;
+    }
+
     @media (max-width: 960px) {
       .workspace {
         grid-template-columns: minmax(0, 1fr);
@@ -921,6 +949,9 @@
           <button type="button" class="btn btn-sm" id="btn-toggle-ref" onclick="toggleRefDrawer()">
             Bảng tra công thức
           </button>
+          <button type="button" class="btn btn-sm" id="btn-toggle-history" onclick="toggleHistory()">
+            Lịch sử làm bài
+          </button>
           <button type="button" class="btn btn-sm" id="btn-export" onclick="exportSummary()">
             Xuất kết quả (.txt)
           </button>
@@ -944,6 +975,31 @@
           <div class="segmented" role="group" aria-label="Kiểu hiển thị">
             <button type="button" class="seg-btn active" id="view-single" onclick="setViewMode('single')">Từng câu</button>
             <button type="button" class="seg-btn" id="view-list" onclick="setViewMode('list')">Danh sách đầy đủ</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Số câu trong đề</span>
+          <div class="order-row">
+            <div class="segmented" role="group" aria-label="Số câu trong đề">
+              <button type="button" class="seg-btn active" id="size-30" onclick="setSize(30, this)">30 câu</button>
+              <button type="button" class="seg-btn" id="size-20" onclick="setSize(20, this)">20 câu</button>
+              <button type="button" class="seg-btn" id="size-15" onclick="setSize(15, this)">15 câu</button>
+              <button type="button" class="seg-btn" id="size-10" onclick="setSize(10, this)">10 câu</button>
+            </div>
+            <span class="size-note" id="size-note" hidden></span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Thứ tự câu hỏi</span>
+          <div class="order-row">
+            <div class="segmented" role="group" aria-label="Thứ tự câu hỏi">
+              <button type="button" class="seg-btn active" id="order-original" onclick="setOrder('original', this)">Theo đề gốc</button>
+              <button type="button" class="seg-btn" id="order-shuffled" onclick="setOrder('shuffled', this)">Trộn câu</button>
+              <button type="button" class="seg-btn" id="order-full" onclick="setOrder('full', this)">Trộn câu + đáp án</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-reshuffle" onclick="reshuffle(this)" hidden>Bốc đề mới</button>
           </div>
         </div>
 
@@ -1018,6 +1074,21 @@
       </p>
     </section>
 
+    <!-- History drawer -->
+    <section class="ref-drawer" id="history-drawer" aria-label="Lịch sử làm bài">
+      <div class="header-top">
+        <div>
+          <span class="control-label">Các lần làm gần nhất (tối đa 30)</span>
+          <h2 class="rail-title">Lịch sử làm bài</h2>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-sm" id="btn-clear-history" onclick="clearHistory(this)">Xóa lịch sử</button>
+          <button type="button" class="btn btn-sm" onclick="toggleHistory()">Đóng</button>
+        </div>
+      </div>
+      <div id="history-body"></div>
+    </section>
+
     <!-- Score & Level Breakdown Strip -->
     <section class="metrics-strip" aria-label="Thống kê kết quả">
       <div class="metric-card">
@@ -1028,21 +1099,21 @@
       </div>
 
       <div class="metric-card">
-        <span class="metric-label">Nhận biết (Câu 1–12)</span>
+        <span class="metric-label">Nhận biết (12 câu)</span>
         <span class="metric-value" id="stat-nb">0 / 12</span>
         <span class="metric-sub" id="stat-nb-sub">Đã trả lời: 0/12</span>
         <div class="progress-track"><div class="progress-fill" id="bar-nb"></div></div>
       </div>
 
       <div class="metric-card">
-        <span class="metric-label">Thông hiểu (Câu 13–24)</span>
+        <span class="metric-label">Thông hiểu (12 câu)</span>
         <span class="metric-value positive" id="stat-th">0 / 12</span>
         <span class="metric-sub" id="stat-th-sub">Đã trả lời: 0/12</span>
         <div class="progress-track"><div class="progress-fill sage" id="bar-th"></div></div>
       </div>
 
       <div class="metric-card">
-        <span class="metric-label">Vận dụng (Câu 25–30)</span>
+        <span class="metric-label">Vận dụng (6 câu)</span>
         <span class="metric-value" id="stat-vd">0 / 6</span>
         <span class="metric-sub" id="stat-vd-sub">Đã trả lời: 0/6 · Thời gian: <span id="stat-timer">00:00</span></span>
         <div class="progress-track"><div class="progress-fill amber" id="bar-vd"></div></div>
@@ -1057,8 +1128,9 @@
           <h2 class="rail-title" id="summary-headline">Kết quả đánh giá Chương 1</h2>
         </div>
         <div class="header-actions">
+          <button type="button" class="btn btn-sm btn-primary" id="btn-practice-wrong" onclick="practiceWrong()">Luyện lại các câu sai</button>
           <button type="button" class="btn btn-sm btn-tertiary" onclick="setFilter('wrong')">Chỉ xem câu làm sai</button>
-          <button type="button" class="btn btn-sm" onclick="setFilter('all')">Xem tất cả 30 câu</button>
+          <button type="button" class="btn btn-sm" id="btn-show-all" onclick="setFilter('all')">Xem tất cả câu</button>
         </div>
       </div>
       <div class="summary-grid" id="summary-topics-grid"></div>
@@ -1115,7 +1187,7 @@
 
     <footer class="footer-note">
       <span>Nội dung biên soạn theo Đề cương chi tiết học phần Vật liệu học (002170) và Tài liệu học tập Chương 1: Cấu trúc tinh thể của vật liệu.</span>
-      <span class="mono">12 Nhận biết · 12 Thông hiểu · 6 Vận dụng</span>
+      <span class="mono">Phím tắt: A–D hoặc 1–4 chọn đáp án · ← → chuyển câu</span>
     </footer>
   </div>
 
@@ -1852,8 +1924,222 @@
       submitted: false,      // true when exam submitted
       revealed: {},          // { [id]: true } for practice/review
       elapsedSeconds: 0,
-      refOpen: false
+      refOpen: false,
+      order: QUESTIONS.map((q) => q.id),  // các câu đang làm, theo thứ tự hiển thị (mảng id)
+      shuffled: false,       // trộn thứ tự câu
+      optMode: false,        // trộn cả thứ tự đáp án A–D
+      optionMap: {},         // { [id]: ['C','A','D','B'] } thứ tự khóa đáp án gốc theo vị trí hiển thị
+      size: 30,              // 30 | 20 | 15 | 10 | 'wrong'
+      wrongIds: [],
+      history: [],
+      recorded: false
     };
+
+    const LS_KEY = 'vlh_chuong1_trac_nghiem_v2';
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    function orderedQuestions() {
+      return state.order.map((id) => QUESTIONS.find((q) => q.id === id)).filter(Boolean);
+    }
+    function displayNo(q) {
+      return state.order.indexOf(q.id) + 1;
+    }
+    function isFullOriginal() {
+      return !state.shuffled && state.size === 30 && state.order.length === QUESTIONS.length;
+    }
+    function optKeys(q) {
+      return (state.optionMap && state.optionMap[q.id]) || LETTERS;
+    }
+    // Chữ cái hiển thị (A–D) của một khóa đáp án gốc
+    function dl(q, k) {
+      const i = optKeys(q).indexOf(k);
+      return i < 0 ? k : LETTERS[i];
+    }
+    function fisherYates(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+    function hasProgress() {
+      if (state.recorded) return false; // lượt đã hoàn thành đã được lưu vào lịch sử
+      return Object.keys(state.answers).length > 0 || state.submitted;
+    }
+    function arm(btn, text) {
+      btn.dataset.armed = 'true';
+      btn.dataset.label = btn.textContent;
+      btn.classList.add('armed');
+      btn.textContent = text;
+      setTimeout(() => disarm(btn), 4000);
+    }
+    function disarm(btn) {
+      if (btn.dataset.armed === 'true') {
+        btn.dataset.armed = 'false';
+        btn.classList.remove('armed');
+        btn.textContent = btn.dataset.label;
+      }
+    }
+    // Đổi đề giữa chừng sẽ xóa bài làm dở, nên cần bấm hai lần
+    function guard(btn, fn) {
+      if (!hasProgress() || !btn) { fn(); return; }
+      if (btn.dataset.armed !== 'true') {
+        arm(btn, 'Bấm lần nữa để xóa bài làm & đổi đề');
+        return;
+      }
+      disarm(btn);
+      fn();
+    }
+
+    // Rút n câu, giữ tỉ lệ 12 : 12 : 6 giữa Nhận biết, Thông hiểu, Vận dụng
+    function pickSubset(n) {
+      if (n >= QUESTIONS.length) return QUESTIONS.map((q) => q.id);
+      const by = { nb: [], th: [], vd: [] };
+      QUESTIONS.forEach((q) => by[q.level].push(q.id));
+      const quota = { nb: Math.round(n * 12 / 30), th: Math.round(n * 12 / 30) };
+      quota.vd = n - quota.nb - quota.th;
+      let ids = [];
+      ['nb', 'th', 'vd'].forEach((lv) => {
+        ids = ids.concat(fisherYates(by[lv].slice()).slice(0, quota[lv]));
+      });
+      return ids.sort((x, y) => x - y);
+    }
+
+    function startAttempt() {
+      let ids = state.size === 'wrong' ? state.wrongIds.slice() : pickSubset(state.size);
+      ids.sort((x, y) => x - y);
+      if (state.shuffled && ids.length > 2) {
+        const sorted = ids.slice();
+        do { ids = fisherYates(ids.slice()); } while (ids.every((v, i) => v === sorted[i]));
+      }
+      state.order = ids;
+      state.optionMap = {};
+      if (state.shuffled && state.optMode) {
+        ids.forEach((id) => {
+          let perm;
+          do { perm = fisherYates(LETTERS.slice()); } while (perm.every((v, i) => v === LETTERS[i]));
+          state.optionMap[id] = perm;
+        });
+      }
+      state.answers = {};
+      state.revealed = {};
+      state.submitted = false;
+      state.recorded = false;
+      state.elapsedSeconds = 0;
+      state.filter = 'all';
+      state.currentQIndex = QUESTIONS.findIndex((q) => q.id === ids[0]);
+      saveState();
+      renderAll();
+    }
+
+    function setSize(n, btn) {
+      if (state.size === n) return;
+      guard(btn, () => { state.size = n; startAttempt(); });
+    }
+    function setOrder(mode, btn) {
+      const shuffled = mode !== 'original';
+      const optMode = mode === 'full';
+      if (state.shuffled === shuffled && state.optMode === optMode) return;
+      guard(btn, () => { state.shuffled = shuffled; state.optMode = optMode; startAttempt(); });
+    }
+    function reshuffle(btn) {
+      guard(btn, () => startAttempt());
+    }
+    function practiceWrong() {
+      const ids = orderedQuestions().filter((q) => state.answers[q.id] !== q.correct).map((q) => q.id);
+      if (ids.length === 0) return;
+      state.wrongIds = ids;
+      state.size = 'wrong';
+      startAttempt();
+    }
+
+    // ---- Lịch sử
+    function sizeLabel(h) { return h.size === 'wrong' ? `Câu sai (${h.total})` : `${h.total} câu`; }
+    function orderLabel(h) { return h.shuffled ? (h.opts ? 'trộn câu + đáp án' : 'trộn câu') : 'đề gốc'; }
+    function score10Of(h) { return h.total ? (h.correct / h.total) * 10 : 0; }
+    function fmt1(x) { return x.toFixed(1).replace('.', ','); }
+
+    function renderHistory() {
+      const body = document.getElementById('history-body');
+      if (!body) return;
+      const h = state.history;
+      if (h.length === 0) {
+        body.innerHTML = '<p class="hist-empty">Chưa có lần làm nào. Kết quả sẽ tự lưu khi bạn nộp bài (Thi thử) hoặc làm hết đề (Luyện tập).</p>';
+        return;
+      }
+      const scores = h.map(score10Of);
+      const best = Math.max(...scores);
+      const avg = scores.reduce((x, y) => x + y, 0) / scores.length;
+      const rows = h.map((it, i) => {
+        const sc = scores[i];
+        const when = new Date(it.t).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        return `<tr>
+          <td>${when}</td>
+          <td>${it.mode === 'exam' ? 'Thi thử' : 'Luyện tập'}</td>
+          <td>${sizeLabel(it)} · ${orderLabel(it)}</td>
+          <td class="mono">${it.correct} / ${it.total}</td>
+          <td class="mono">${fmt1(sc)} / 10</td>
+          <td><div class="hist-bar" aria-hidden="true"><i style="width:${sc * 10}%"></i></div></td>
+          <td class="mono">${formatTime(it.sec)}</td>
+        </tr>`;
+      }).join('');
+      body.innerHTML = `
+        <div class="hist-summary">
+          <span>Số lần làm: <strong>${h.length}</strong></span>
+          <span>Điểm cao nhất: <strong>${fmt1(best)} / 10</strong></span>
+          <span>Điểm trung bình: <strong>${fmt1(avg)} / 10</strong></span>
+        </div>
+        <div class="ref-table-wrap">
+          <table class="ref-table">
+            <thead><tr><th>Thời điểm</th><th>Chế độ</th><th>Bộ đề</th><th>Số câu đúng</th><th>Điểm</th><th></th><th>Thời gian</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    }
+    function toggleHistory() {
+      const d = document.getElementById('history-drawer');
+      const b = document.getElementById('btn-toggle-history');
+      if (!d) return;
+      const open = !d.classList.contains('open');
+      d.classList.toggle('open', open);
+      if (b) b.textContent = open ? 'Ẩn lịch sử làm bài' : 'Lịch sử làm bài';
+      if (open) renderHistory();
+    }
+    function clearHistory(btn) {
+      if (btn.dataset.armed !== 'true') { arm(btn, 'Bấm lần nữa để xóa lịch sử'); return; }
+      disarm(btn);
+      state.history = [];
+      saveState();
+      renderHistory();
+    }
+    function recordIfDone(totalCorrect, total) {
+      if (state.recorded) return;
+      state.recorded = true;
+      state.history.unshift({
+        t: Date.now(), mode: state.mode, size: state.size === 'wrong' ? 'wrong' : total,
+        total: total, correct: totalCorrect, sec: state.elapsedSeconds,
+        shuffled: state.shuffled, opts: state.shuffled && state.optMode
+      });
+      state.history = state.history.slice(0, 30);
+      saveState();
+      renderHistory();
+    }
+
+    // ---- Phím tắt
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const t = e.target;
+      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+      if (state.viewMode !== 'single') return;
+      const q = QUESTIONS[state.currentQIndex];
+      if (!q) return;
+      if (e.key === 'ArrowRight') { navigateRelative(1); return; }
+      if (e.key === 'ArrowLeft') { navigateRelative(-1); return; }
+      const idx = 'abcd'.indexOf(e.key.toLowerCase());
+      const idx2 = '1234'.indexOf(e.key);
+      const pos = e.key.length === 1 ? (idx > -1 ? idx : idx2) : -1;
+      if (pos > -1) selectOption(q.id, optKeys(q)[pos]);
+    });
 
     let timerHandle = null;
 
@@ -1868,7 +2154,7 @@
       timerHandle = setInterval(() => {
         if (state.mode === 'exam' && state.submitted) return;
         const answeredCount = Object.keys(state.answers).length;
-        if (answeredCount < QUESTIONS.length) {
+        if (answeredCount < state.order.length) {
           state.elapsedSeconds += 1;
           const timerEl = document.getElementById('stat-timer');
           if (timerEl) timerEl.textContent = formatTime(state.elapsedSeconds);
@@ -1891,7 +2177,7 @@
     }
 
     function getFilteredQuestions() {
-      return QUESTIONS.filter((q) => {
+      return orderedQuestions().filter((q) => {
         if (state.filter === 'all') return true;
         if (state.filter === 'nb' || state.filter === 'th' || state.filter === 'vd') {
           return q.level === state.filter;
@@ -1980,7 +2266,7 @@
 
     function submitExam() {
       state.submitted = true;
-      QUESTIONS.forEach((q) => {
+      orderedQuestions().forEach((q) => {
         state.revealed[q.id] = true;
       });
       saveState();
@@ -2020,7 +2306,8 @@
       state.submitted = false;
       state.revealed = {};
       state.elapsedSeconds = 0;
-      state.currentQIndex = 0;
+      state.recorded = false;
+      state.currentQIndex = QUESTIONS.findIndex((q) => q.id === state.order[0]);
       state.filter = 'all';
       saveState();
       renderAll();
@@ -2031,20 +2318,21 @@
       let lines = [
         'BÁO CÁO KẾT QUẢ TRẮC NGHIỆM VẬT LIỆU HỌC — CHƯƠNG 1: CẤU TRÚC TINH THỂ',
         `Thời gian làm bài: ${formatTime(state.elapsedSeconds)}`,
+        `Bộ đề: ${state.size === 'wrong' ? 'Luyện lại câu sai' : state.order.length + ' câu'} · Thứ tự: ${state.shuffled ? (state.optMode ? 'Trộn câu + đáp án' : 'Trộn câu') : 'Theo đề gốc'}`,
         '======================================================================',
         ''
       ];
-      QUESTIONS.forEach((q) => {
+      orderedQuestions().forEach((q) => {
         const userAns = state.answers[q.id] || 'Chưa chọn';
         const isCorrect = userAns === q.correct;
         if (isCorrect) correctCount += 1;
         const status = userAns === 'Chưa chọn' ? 'BỎ TRỐNG' : (isCorrect ? 'ĐÚNG' : 'SAI');
-        lines.push(`Câu ${q.id} [${q.levelLabel} - ${q.topic}]: Bạn chọn ${userAns} | Đáp án đúng: ${q.correct} -> ${status}`);
+        lines.push(`Câu ${displayNo(q)}${displayNo(q) !== q.id ? ` (đề gốc: câu ${q.id})` : ''} [${q.levelLabel} - ${q.topic}]: Bạn chọn ${dl(q, userAns)} | Đáp án đúng: ${dl(q, q.correct)} -> ${status}`);
         lines.push(`  Giải thích: ${q.correctReason.replace(/&lt;/g, '<').replace(/&gt;/g, '>')}`);
         lines.push('');
       });
-      const score10 = ((correctCount / QUESTIONS.length) * 10).toFixed(2);
-      lines.splice(2, 0, `Tổng điểm: ${correctCount}/${QUESTIONS.length} câu đúng (${score10}/10 điểm)`);
+      const score10 = ((correctCount / state.order.length) * 10).toFixed(2);
+      lines.splice(2, 0, `Tổng điểm: ${correctCount}/${state.order.length} câu đúng (${score10}/10 điểm)`);
       const content = lines.join('\n');
 
       if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
@@ -2089,7 +2377,7 @@
 
       let statusHtml = `<span class="q-status-pill pending">Chưa trả lời</span>`;
       if (userAns && !graded) {
-        statusHtml = `<span class="q-status-pill pending">Đã chọn: ${userAns}</span>`;
+        statusHtml = `<span class="q-status-pill pending">Đã chọn: ${dl(q, userAns)}</span>`;
       } else if (graded && !userAns) {
         statusHtml = `<span class="q-status-pill wrong">Chưa chọn (0đ)</span>`;
       } else if (graded && isCorrect) {
@@ -2098,8 +2386,8 @@
         statusHtml = `<span class="q-status-pill wrong">Chưa đúng</span>`;
       }
 
-      const keys = ['A', 'B', 'C', 'D'];
-      const optionsHtml = keys.map((k) => {
+      const keys = optKeys(q);
+      const optionsHtml = keys.map((k, pos) => {
         const classes = ['option-btn'];
         let markText = '';
         const locked = (state.mode === 'exam' && state.submitted) || (state.mode === 'practice' && Boolean(userAns));
@@ -2124,7 +2412,7 @@
                   class="${classes.join(' ')}"
                   ${locked ? 'disabled' : ''}
                   onclick="selectOption(${q.id}, '${k}')">
-            <span class="option-key">${k}</span>
+            <span class="option-key">${LETTERS[pos]}</span>
             <span class="option-text">${q.options[k]}</span>
             <span class="option-mark">${markText}</span>
           </button>
@@ -2136,21 +2424,21 @@
         const wrongKeys = keys.filter((k) => k !== q.correct);
         const wrongItemsHtml = wrongKeys.map((wk) => `
           <div class="exp-wrong-item">
-            <strong>Phương án ${wk} (Sai):</strong> ${q.wrongReasons[wk]}
+            <strong>Phương án ${dl(q, wk)} (Sai):</strong> ${q.wrongReasons[wk]}
           </div>
         `).join('');
 
         let verdictClass = 'info';
-        let verdictText = `Đáp án đúng là ${q.correct}`;
+        let verdictText = `Đáp án đúng là ${dl(q, q.correct)}`;
         if (graded && userAns === q.correct) {
           verdictClass = 'right';
-          verdictText = `Chính xác! Bạn đã chọn đúng phương án ${q.correct}`;
+          verdictText = `Chính xác! Bạn đã chọn đúng phương án ${dl(q, q.correct)}`;
         } else if (graded && userAns && userAns !== q.correct) {
           verdictClass = 'wrong';
-          verdictText = `Bạn chọn ${userAns} — Đáp án đúng là ${q.correct}`;
+          verdictText = `Bạn chọn ${dl(q, userAns)} — Đáp án đúng là ${dl(q, q.correct)}`;
         } else if (graded && !userAns) {
           verdictClass = 'wrong';
-          verdictText = `Bạn chưa chọn đáp án — Đáp án đúng là ${q.correct}`;
+          verdictText = `Bạn chưa chọn đáp án — Đáp án đúng là ${dl(q, q.correct)}`;
         }
 
         explanationHtml = `
@@ -2160,7 +2448,7 @@
               ${state.mode === 'practice' && userAns ? `<button type="button" class="btn btn-sm" onclick="redoSingleQuestion(${q.id})">Làm lại câu này</button>` : ''}
             </div>
             <div class="exp-correct-block">
-              <span class="exp-block-label">Vì sao phương án ${q.correct} là ĐÚNG</span>
+              <span class="exp-block-label">Vì sao phương án ${dl(q, q.correct)} là ĐÚNG</span>
               <p>${q.correctReason}</p>
             </div>
             <div class="exp-wrong-list">
@@ -2198,15 +2486,16 @@
         <article class="q-card" id="q-card-${q.id}">
           <div class="q-header">
             <div class="q-badges">
-              <span class="q-num">Câu ${String(q.id).padStart(2, '0')} / 30</span>
+              <span class="q-num">Câu ${String(displayNo(q)).padStart(2, '0')} / ${state.order.length}</span>
               <span class="level-badge ${levelClass}">${q.levelLabel}</span>
               <span class="topic-tag">${q.topic}</span>
+              ${displayNo(q) !== q.id ? `<span class="topic-tag">Đề gốc: câu ${q.id}</span>` : ''}
             </div>
             ${statusHtml}
           </div>
           <p class="q-stem">${q.stem}</p>
           ${q.diagram ? getSvgDiagram(q.diagram) : ''}
-          <div class="options-list" role="radiogroup" aria-label="Các phương án câu ${q.id}">
+          <div class="options-list" role="radiogroup" aria-label="Các phương án câu ${displayNo(q)}">
             ${optionsHtml}
           </div>
           ${explanationHtml}
@@ -2215,75 +2504,49 @@
       `;
     }
 
-    function renderMetricsAndMatrix() {
-      let totalCorrect = 0;
-      let totalGraded = 0;
-      let nbCorrect = 0, nbAnswered = 0;
-      let thCorrect = 0, thAnswered = 0;
-      let vdCorrect = 0, vdAnswered = 0;
+    function levelTotals() {
+      const t = { nb: 0, th: 0, vd: 0 };
+      orderedQuestions().forEach((q) => { t[q.level] += 1; });
+      return t;
+    }
+    function pct(a, b) { return b ? (a / b) * 100 : 0; }
 
-      QUESTIONS.forEach((q) => {
+    function renderMetricsAndMatrix() {
+      const list = orderedQuestions();
+      const total = list.length;
+      const tot = levelTotals();
+      let totalCorrect = 0;
+      const lv = { nb: { c: 0, a: 0 }, th: { c: 0, a: 0 }, vd: { c: 0, a: 0 } };
+      list.forEach((q) => {
         const ans = state.answers[q.id];
         const graded = isQuestionGraded(q.id);
-        if (graded) totalGraded += 1;
-
-        if (q.level === 'nb') {
-          if (ans) nbAnswered += 1;
-          if (graded && ans === q.correct) nbCorrect += 1;
-        } else if (q.level === 'th') {
-          if (ans) thAnswered += 1;
-          if (graded && ans === q.correct) thCorrect += 1;
-        } else if (q.level === 'vd') {
-          if (ans) vdAnswered += 1;
-          if (graded && ans === q.correct) vdCorrect += 1;
-        }
-
-        if (graded && ans === q.correct) totalCorrect += 1;
+        if (ans) lv[q.level].a += 1;
+        if (graded && ans === q.correct) { lv[q.level].c += 1; totalCorrect += 1; }
       });
+      const score10 = total ? ((totalCorrect / total) * 10).toFixed(1).replace('.', ',') : '0,0';
+      const totalAnswered = list.filter((q) => state.answers[q.id]).length;
+      const setText = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      const setBar = (id, v) => { const el = document.getElementById(id); if (el) el.style.width = `${v}%`; };
 
-      const score10 = ((totalCorrect / QUESTIONS.length) * 10).toFixed(1).replace('.', ',');
-      const totalAnswered = Object.keys(state.answers).length;
+      setText('stat-score', `${score10} / 10`);
+      setText('stat-correct-summary', (state.mode === 'exam' && !state.submitted)
+        ? `Đã chọn ${totalAnswered} / ${total} câu · Bấm Nộp bài để chấm`
+        : `${totalCorrect} / ${total} câu đúng · Đã làm ${totalAnswered}/${total}`);
+      setBar('bar-total', pct(totalCorrect, total));
+      ['nb', 'th', 'vd'].forEach((l) => {
+        setText(`stat-${l}`, `${lv[l].c} / ${tot[l]}`);
+        setBar(`bar-${l}`, pct(lv[l].c, tot[l]));
+      });
+      setText('stat-nb-sub', `Đã trả lời: ${lv.nb.a}/${tot.nb}`);
+      setText('stat-th-sub', `Đã trả lời: ${lv.th.a}/${tot.th}`);
+      const vdSub = document.getElementById('stat-vd-sub');
+      if (vdSub) vdSub.innerHTML = `Đã trả lời: ${lv.vd.a}/${tot.vd} · Thời gian: <span id="stat-timer">${formatTime(state.elapsedSeconds)}</span>`;
 
-      const elScore = document.getElementById('stat-score');
-      const elSummary = document.getElementById('stat-correct-summary');
-      const elBarTotal = document.getElementById('bar-total');
-      if (elScore) elScore.textContent = `${score10} / 10`;
-      if (elSummary) {
-        if (state.mode === 'exam' && !state.submitted) {
-          elSummary.textContent = `Đã chọn ${totalAnswered} / 30 câu · Bấm Nộp bài để chấm`;
-        } else {
-          elSummary.textContent = `${totalCorrect} / 30 câu đúng · Đã làm ${totalAnswered}/30`;
-        }
-      }
-      if (elBarTotal) elBarTotal.style.width = `${(totalCorrect / QUESTIONS.length) * 100}%`;
-
-      const elNb = document.getElementById('stat-nb');
-      const elNbSub = document.getElementById('stat-nb-sub');
-      const elBarNb = document.getElementById('bar-nb');
-      if (elNb) elNb.textContent = `${nbCorrect} / 12`;
-      if (elNbSub) elNbSub.textContent = `Đã trả lời: ${nbAnswered}/12`;
-      if (elBarNb) elBarNb.style.width = `${(nbCorrect / 12) * 100}%`;
-
-      const elTh = document.getElementById('stat-th');
-      const elThSub = document.getElementById('stat-th-sub');
-      const elBarTh = document.getElementById('bar-th');
-      if (elTh) elTh.textContent = `${thCorrect} / 12`;
-      if (elThSub) elThSub.textContent = `Đã trả lời: ${thAnswered}/12`;
-      if (elBarTh) elBarTh.style.width = `${(thCorrect / 12) * 100}%`;
-
-      const elVd = document.getElementById('stat-vd');
-      const elBarVd = document.getElementById('bar-vd');
-      if (elVd) elVd.textContent = `${vdCorrect} / 6`;
-      if (elBarVd) elBarVd.style.width = `${(vdCorrect / 6) * 100}%`;
-
-      const timerEl = document.getElementById('stat-timer');
-      if (timerEl) timerEl.textContent = formatTime(state.elapsedSeconds);
-
-      // Update matrices
+      // Ma trận điều hướng
+      const grouped = isFullOriginal();
       const groups = { nb: [], th: [], vd: [] };
       const activeQ = QUESTIONS[state.currentQIndex];
-
-      QUESTIONS.forEach((q) => {
+      list.forEach((q) => {
         const ans = state.answers[q.id];
         const graded = isQuestionGraded(q.id);
         const cls = ['matrix-btn'];
@@ -2294,29 +2557,40 @@
         } else if (ans) {
           cls.push('answered');
         }
-        groups[q.level].push(
-          `<button type="button" class="${cls.join(' ')}" onclick="jumpToQuestion(${q.id})" aria-label="Câu ${q.id}">${String(q.id).padStart(2, '0')}</button>`
+        const no = String(displayNo(q)).padStart(2, '0');
+        groups[grouped ? q.level : 'nb'].push(
+          `<button type="button" class="${cls.join(' ')}" onclick="jumpToQuestion(${q.id})" aria-label="Câu ${displayNo(q)}">${no}</button>`
         );
       });
-
       const mNb = document.getElementById('matrix-nb');
       const mTh = document.getElementById('matrix-th');
       const mVd = document.getElementById('matrix-vd');
       if (mNb) mNb.innerHTML = groups.nb.join('');
       if (mTh) mTh.innerHTML = groups.th.join('');
       if (mVd) mVd.innerHTML = groups.vd.join('');
+      if (mTh && mTh.parentElement) mTh.parentElement.hidden = !grouped;
+      if (mVd && mVd.parentElement) mVd.parentElement.hidden = !grouped;
+      const lblNb = mNb && mNb.previousElementSibling;
+      if (lblNb) lblNb.textContent = grouped ? 'Nhận biết (1–12)' : `${state.shuffled ? 'Thứ tự đã trộn' : 'Các câu đã chọn'} (1–${total})`;
+      document.querySelectorAll('.rail-title').forEach((el) => {
+        if (el.textContent.startsWith('Ma trận')) el.textContent = `Ma trận ${total} câu hỏi`;
+      });
 
-      // Summary banner visibility
+      // Khung tổng kết
       const summaryPanel = document.getElementById('summary-panel');
       const summaryHeadline = document.getElementById('summary-headline');
       const summaryTopics = document.getElementById('summary-topics-grid');
-      const showSummary = state.submitted || (state.mode === 'practice' && totalAnswered === QUESTIONS.length);
-
-      if (summaryPanel) {
-        summaryPanel.classList.toggle('visible', showSummary);
-      }
+      const showSummary = state.submitted || (state.mode === 'practice' && total > 0 && totalAnswered === total);
+      if (summaryPanel) summaryPanel.classList.toggle('visible', showSummary);
       if (showSummary && summaryHeadline && summaryTopics) {
-        summaryHeadline.textContent = `Tổng kết: Đạt ${totalCorrect}/30 câu (${score10}/10 điểm) trong ${formatTime(state.elapsedSeconds)}`;
+        summaryHeadline.textContent = `Tổng kết: Đạt ${totalCorrect}/${total} câu (${score10}/10 điểm) trong ${formatTime(state.elapsedSeconds)}`;
+        const wrongCount = total - totalCorrect;
+        const pw = document.getElementById('btn-practice-wrong');
+        if (pw) {
+          pw.disabled = wrongCount === 0;
+          pw.textContent = wrongCount === 0 ? 'Không có câu sai' : `Luyện lại ${wrongCount} câu sai`;
+        }
+        setText('btn-show-all', `Xem tất cả ${total} câu`);
         const buckets = [
           { name: '1.1 Cấu tạo & Liên kết', match: '1.1' },
           { name: '1.2 Trạng thái vật chất', match: '1.2' },
@@ -2325,7 +2599,8 @@
           { name: '1.5 Sai lệch mạng tinh thể', match: '1.5' }
         ];
         summaryTopics.innerHTML = buckets.map((b) => {
-          const qs = QUESTIONS.filter((q) => q.topic.startsWith(b.match));
+          const qs = list.filter((q) => q.topic.startsWith(b.match));
+          if (qs.length === 0) return '';
           const ok = qs.filter((q) => state.answers[q.id] === q.correct).length;
           return `
             <div class="summary-box">
@@ -2335,6 +2610,7 @@
             </div>
           `;
         }).join('');
+        recordIfDone(totalCorrect, total);
       }
     }
 
@@ -2350,6 +2626,19 @@
       if (viewSingle) viewSingle.classList.toggle('active', state.viewMode === 'single');
       if (viewList) viewList.classList.toggle('active', state.viewMode === 'list');
 
+      const setActive = (id, on) => { const el = document.getElementById(id); if (el) el.classList.toggle('active', on); };
+      setActive('order-original', !state.shuffled);
+      setActive('order-shuffled', state.shuffled && !state.optMode);
+      setActive('order-full', state.shuffled && state.optMode);
+      [30, 20, 15, 10].forEach((n) => setActive(`size-${n}`, state.size === n));
+      const reshuf = document.getElementById('btn-reshuffle');
+      if (reshuf) reshuf.hidden = !(state.shuffled || state.size !== 30);
+      const note = document.getElementById('size-note');
+      if (note) {
+        note.hidden = state.size !== 'wrong';
+        note.textContent = state.size === 'wrong' ? `Đang luyện lại ${state.order.length} câu sai` : '';
+      }
+
       const submitBtn = document.getElementById('btn-submit-exam');
       const railSubmitBtn = document.getElementById('rail-submit-btn');
       const submitDisabled = state.mode === 'practice' || state.submitted;
@@ -2364,8 +2653,11 @@
       }
 
       // Sync filter chips
+      const tot = levelTotals();
+      const chipText = { all: `Tất cả (${state.order.length})`, nb: `Nhận biết (${tot.nb})`, th: `Thông hiểu (${tot.th})`, vd: `Vận dụng (${tot.vd})` };
       document.querySelectorAll('.filter-chip').forEach((chip) => {
         chip.classList.toggle('active', chip.dataset.filter === state.filter);
+        if (chipText[chip.dataset.filter]) chip.textContent = chipText[chip.dataset.filter];
       });
 
       renderMetricsAndMatrix();
@@ -2382,7 +2674,7 @@
           <div class="empty-state">
             <h3 class="rail-title">Không có câu hỏi phù hợp bộ lọc</h3>
             <p>${emptyMsg}</p>
-            <button type="button" class="btn btn-primary btn-sm" onclick="setFilter('all')">Hiển thị tất cả 30 câu</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="setFilter('all')">Hiển thị tất cả ${state.order.length} câu</button>
           </div>
         `;
         return;
@@ -2411,39 +2703,62 @@
       if (typeof saved.submitted === 'boolean') state.submitted = saved.submitted;
       if (saved.revealed && typeof saved.revealed === 'object') state.revealed = saved.revealed;
       if (typeof saved.elapsedSeconds === 'number') state.elapsedSeconds = saved.elapsedSeconds;
+
+      const ids = QUESTIONS.map((q) => q.id);
+      if (Array.isArray(saved.order) && saved.order.length >= 1 && saved.order.length <= ids.length) {
+        const valid = saved.order.every((id) => ids.includes(id)) && new Set(saved.order).size === saved.order.length;
+        if (valid) state.order = saved.order;
+      }
+      state.shuffled = Boolean(saved.shuffled);
+      state.optMode = Boolean(saved.optMode);
+      if ([30, 20, 15, 10, 'wrong'].includes(saved.size)) state.size = saved.size;
+      if (Array.isArray(saved.wrongIds)) state.wrongIds = saved.wrongIds.filter((id) => ids.includes(id));
+      if (saved.optionMap && typeof saved.optionMap === 'object') {
+        const ok = {};
+        Object.keys(saved.optionMap).forEach((k) => {
+          const perm = saved.optionMap[k];
+          if (Array.isArray(perm) && perm.length === 4 && LETTERS.every((l) => perm.includes(l))) ok[k] = perm;
+        });
+        state.optionMap = ok;
+      }
+      if (Array.isArray(saved.history)) {
+        state.history = saved.history.filter((h) => h && typeof h.total === 'number' && typeof h.correct === 'number').slice(0, 30);
+      }
+      if (typeof saved.recorded === 'boolean') state.recorded = saved.recorded;
+    }
+
+    function snapshot() {
+      return {
+        mode: state.mode, viewMode: state.viewMode, filter: state.filter, currentQIndex: state.currentQIndex,
+        answers: state.answers, submitted: state.submitted, revealed: state.revealed, elapsedSeconds: state.elapsedSeconds,
+        order: state.order, shuffled: state.shuffled, optMode: state.optMode, optionMap: state.optionMap,
+        size: state.size, wrongIds: state.wrongIds, history: state.history, recorded: state.recorded
+      };
     }
 
     async function saveState() {
+      const snap = snapshot();
       try {
         if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
-          await window.notebookAppApi.setAppState({
-            mode: state.mode,
-            viewMode: state.viewMode,
-            filter: state.filter,
-            currentQIndex: state.currentQIndex,
-            answers: state.answers,
-            submitted: state.submitted,
-            revealed: state.revealed,
-            elapsedSeconds: state.elapsedSeconds
-          });
+          await window.notebookAppApi.setAppState(snap);
         }
-      } catch (e) {
-        // Safe fallback when previewed outside host
-      }
+      } catch (e) { /* ngoài môi trường host */ }
+      try { localStorage.setItem(LS_KEY, JSON.stringify(snap)); } catch (e) { /* trình duyệt chặn lưu trữ */ }
     }
 
     async function initApp() {
+      let saved = null;
       try {
         if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
-          const saved = await window.notebookAppApi.getAppState();
-          if (saved && typeof saved === 'object') {
-            restoreState(saved);
-          }
+          saved = await window.notebookAppApi.getAppState();
         }
-      } catch (e) {
-        // Ignore and use fresh default state
+      } catch (e) { /* dùng trạng thái mặc định */ }
+      if (!saved || typeof saved !== 'object') {
+        try { saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (e) { saved = null; }
       }
+      if (saved && typeof saved === 'object') restoreState(saved);
       renderAll();
+      renderHistory();
       startTimer();
       if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
         window.notebookAppApi.notifyAppReady();
